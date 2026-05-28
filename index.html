@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowerFlow AI · WhatsApp Automation for Florists</title>
+  <meta name="description" content="FlowerFlow AI turns WhatsApp messages into flower sales automatically. 24/7 AI assistant, automatic order taking, delivery confirmations, and a live analytics dashboard for modern florists." />
+  <meta name="theme-color" content="#e07a99" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="FlowerFlow AI · WhatsApp Automation for Florists" />
+  <meta property="og:description" content="AI-powered customer service and sales automation for modern florists. Never miss an order again." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FlowerFlow AI · WhatsApp Automation for Florists" />
+  <meta name="twitter:description" content="AI-powered customer service and sales automation for modern florists." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    html, body, #root { margin: 0; padding: 0; min-height: 100%; }
+    body { font-family: 'DM Sans', sans-serif; background: #faf7f2; color: #1a1410; }
+    *, *::before, *::after { box-sizing: border-box; }
+    #loader { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: #faf7f2; font-family: 'DM Sans', sans-serif; color: #8a7d72; z-index: 99999; }
+    #loader .dot { width: 10px; height: 10px; background: #e07a99; border-radius: 50%; animation: bounce 1s infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    /* ─── Focus styles for keyboard navigation ─── */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid #e07a99 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* ─── Mobile responsive overrides ─── */
+    @media (max-width: 900px) {
+      /* Hide center nav links on small screens (logo + CTA still visible) */
+      nav > div:nth-child(2) { display: none !important; }
+      /* Tighten nav padding */
+      nav { padding: 0 5% !important; height: 60px !important; }
+      /* Stack multi-column grids */
+      [style*="grid-template-columns: 1fr 1fr"]:not([style*="repeat"]),
+      [style*="grid-template-columns: 1fr 1.2fr"],
+      [style*="grid-template-columns: 1fr 1.4fr"],
+      [style*="grid-template-columns: 1.5fr 1fr"],
+      [style*="grid-template-columns: 1.1fr 1fr"],
+      [style*="grid-template-columns: 1.4fr 1fr"],
+      [style*="grid-template-columns: repeat(3, 1fr)"],
+      [style*="grid-template-columns: repeat(3,1fr)"],
+      [style*="grid-template-columns: repeat(4, 1fr)"],
+      [style*="grid-template-columns: repeat(4,1fr)"],
+      [style*="grid-template-columns: 2fr 1fr 1fr 1fr"],
+      [style*="grid-template-columns: 300px 1fr"] {
+        grid-template-columns: 1fr !important;
+      }
+      /* Don't elevate featured cards on mobile (avoids overflow / visual glitches) */
+      [style*="translateY(-12px)"], [style*="translateY(-10px)"] { transform: none !important; }
+      /* Reduce section padding */
+      [style*="padding: 80px 6%"], [style*="padding: 70px 6%"], [style*="padding: 60px 6%"] { padding: 48px 5% !important; }
+      /* Hero phone preview: center & shrink */
+      [style*="height: 540px"] { height: auto !important; min-height: 480px; }
+      /* Smaller hero stat gap */
+      [style*="gap: 40px"][style*="display: flex"] { gap: 24px !important; flex-wrap: wrap !important; }
+    }
+
+    @media (max-width: 600px) {
+      /* Smaller floating WhatsApp button */
+      [style*="width: 54px"][style*="background: rgb(37, 211, 102)"] { width: 48px !important; height: 48px !important; bottom: 18px !important; right: 18px !important; }
+      /* Modal: full-bleed padding */
+      [style*="zIndex: 9500"] > div { border-radius: 14px !important; }
+    }
+
+    /* ─── Hero phone section: prevent absolute-child overlap when stacked ─── */
+    @media (max-width: 900px) {
+      #hero-phone-col {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        height: auto !important;
+        min-height: 480px !important;
+        padding-bottom: 24px !important;
+      }
+      .hero-phone {
+        position: static !important;
+        width: 240px !important;
+        margin: 0 auto !important;
+      }
+      .hero-stats-card,
+      .hero-reply-badge { display: none !important; }
+    }
+
+    /* ─── Booking modal: convert side-border to bottom-border when columns stack ─── */
+    @media (max-width: 900px) {
+      .booking-col-calendar {
+        border-right: none !important;
+        border-bottom: 1px solid #e8ddd0 !important;
+      }
+    }
+
+    /* ─── Booking modal: reduce internal padding on very small screens ─── */
+    @media (max-width: 580px) {
+      .booking-modal-header { padding: 20px 20px 16px !important; }
+      .booking-col-calendar,
+      .booking-col-times    { padding: 18px !important; }
+      .booking-details-body { padding: 20px 20px 28px !important; }
+    }
+
+    /* ─── Touch targets: 44×44 px minimum on coarse-pointer (touch) devices ─── */
+    @media (pointer: coarse) {
+      .sidebar-toggle {
+        min-width: 44px !important;
+        min-height: 44px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .modal-close-btn { width: 44px !important; height: 44px !important; }
+      .month-nav-btn   { min-width: 44px !important; min-height: 44px !important; padding: 8px 14px !important; }
+      .time-slot-btn   { min-height: 44px !important; }
+      .dashboard-nav-btn { min-height: 44px !important; }
+    }
+
+    /* ─── iOS Safari / Android Chrome: GPU compositing for floated elements ─── */
+    .hero-float-anim {
+      will-change: transform;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="dot"></div>
+    <div>Loading FlowerFlow AI…</div>
+  </div>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+  <script crossorigin src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="env,react">
+    const { useState, useEffect, useRef } = React;
+    const { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } = Recharts;
+
+    // ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
+    const tokens = {
+      rose: "#e07a99",
+      rosePale: "#fdf0f4",
+      roseMid: "#f4a7b9",
+      roseDark: "#c85080",
+      sage: "#8aad8c",
+      sagePale: "#eef4ee",
+      sageDark: "#5b8560",
+      cream: "#faf7f2",
+      beige: "#f2ebe0",
+      beigeMid: "#e8ddd0",
+      dark: "#1a1410",
+      darkMid: "#2d261e",
+      darkSoft: "#4a3f35",
+      muted: "#8a7d72",
+      light: "#b5aa9e",
+      white: "#ffffff",
+      green: "#4caf50",
+      amber: "#f59e0b",
+      red: "#ef4444",
+    };
+
+    // ─── DEMO DATA ─────────────────────────────────────────────────────────────────
+    const revenueData = [
+      { month: "Jan", revenue: 4200, orders: 68 },
+      { month: "Feb", revenue: 8900, orders: 142 },
+      { month: "Mar", revenue: 5600, orders: 88 },
+      { month: "Apr", revenue: 6800, orders: 104 },
+      { month: "May", revenue: 7200, orders: 116 },
+      { month: "Jun", revenue: 6100, orders: 95 },
+      { month: "Jul", revenue: 7800, orders: 122 },
+      { month: "Aug", revenue: 8400, orders: 138 },
+      { month: "Sep", revenue: 6900, orders: 108 },
+      { month: "Oct", revenue: 9200, orders: 148 },
+      { month: "Nov", revenue: 11400, orders: 184 },
+      { month: "Dec", revenue: 14600, orders: 236 },
+    ];
+
+    const weeklyData = [
+      { day: "Mon", ai: 34, human: 4 },
+      { day: "Tue", ai: 42, human: 3 },
+      { day: "Wed", ai: 28, human: 5 },
+      { day: "Thu", ai: 51, human: 2 },
+      { day: "Fri", ai: 63, human: 6 },
+      { day: "Sat", ai: 78, human: 8 },
+      { day: "Sun", ai: 45, human: 3 },
+    ];
+
+    const productData = [
+      { name: "Red Roses", value: 34 },
+      { name: "Mixed Bouquets", value: 22 },
+      { name: "Sunflowers", value: 18 },
+      { name: "Orchids", value: 14 },
+      { name: "Other", value: 12 },
+    ];
+    const PIE_COLORS = [tokens.rose, tokens.sage, tokens.roseMid, tokens.sageDark, tokens.beigeMid];
+
+    const orders = [
+      { id: "#ORD-4821", customer: "Sarah Mitchell", product: "Romantic Rose Bouquet", amount: 90, status: "delivered", time: "2:14 PM", channel: "AI", address: "123 Oak St" },
+      { id: "#ORD-4820", customer: "James Kowalski", product: "Premium Rose Dozen", amount: 75, status: "pending", time: "2:08 PM", channel: "AI", address: "456 Maple Ave" },
+      { id: "#ORD-4819", customer: "Maria Garcia", product: "Sunflower Delight", amount: 55, status: "processing", time: "1:52 PM", channel: "AI", address: "789 Pine Rd" },
+      { id: "#ORD-4818", customer: "Tom Anderson", product: "Wedding Arrangement", amount: 340, status: "delivered", time: "1:30 PM", channel: "Staff", address: "321 Elm Blvd" },
+      { id: "#ORD-4817", customer: "Lisa Robertson", product: "Birthday Mix Bouquet", amount: 65, status: "delivered", time: "12:55 PM", channel: "AI", address: "654 Cedar Ln" },
+      { id: "#ORD-4816", customer: "Emma Thompson", product: "Pastel Dream Mix", amount: 80, status: "pending", time: "12:30 PM", channel: "AI", address: "987 Birch St" },
+      { id: "#ORD-4815", customer: "Carlos Rivera", product: "Classic White Lily", amount: 60, status: "processing", time: "11:45 AM", channel: "AI", address: "246 Willow Way" },
+      { id: "#ORD-4814", customer: "Rachel Kim", product: "Anniversary Special", amount: 120, status: "delivered", time: "11:20 AM", channel: "Staff", address: "135 Aspen Dr" },
+    ];
+
+    const conversations = [
+      { id: 1, name: "Sarah M.", avatar: "SM", msg: "Hi, do you have roses for today?", time: "2:14 PM", status: "resolved", ai: true, unread: 0 },
+      { id: 2, name: "James K.", avatar: "JK", msg: "I need something romantic under $50", time: "2:08 PM", status: "active", ai: true, unread: 2 },
+      { id: 3, name: "Maria G.", avatar: "MG", msg: "Can you deliver today?", time: "1:52 PM", status: "active", ai: true, unread: 1 },
+      { id: 4, name: "Tom A.", avatar: "TA", msg: "I'd like to discuss wedding flowers", time: "1:30 PM", status: "escalated", ai: false, unread: 0 },
+      { id: 5, name: "Lisa R.", avatar: "LR", msg: "What's the price of peonies?", time: "12:55 PM", status: "resolved", ai: true, unread: 0 },
+      { id: 6, name: "Emma T.", avatar: "ET", msg: "Birthday surprise bouquet please!", time: "12:30 PM", status: "active", ai: true, unread: 3 },
+      { id: 7, name: "Carlos R.", avatar: "CR", msg: "Do you have white lilies in stock?", time: "11:45 AM", status: "resolved", ai: true, unread: 0 },
+    ];
+
+    const chatHistory = {
+      1: [
+        { role: "customer", msg: "Hi, do you have roses for today?", time: "2:10 PM" },
+        { role: "ai", msg: "Hi Sarah! 🌹 Yes, we have beautiful fresh roses today:\n• Classic Red Dozen — $45\n• Long Stem Premium — $75\n• Romantic Bouquet — $90\n\nWhich one catches your eye?", time: "2:10 PM" },
+        { role: "customer", msg: "I'll take the Romantic Bouquet! Can you deliver?", time: "2:12 PM" },
+        { role: "ai", msg: "Wonderful choice! 💐 We can deliver by 5PM today.\n\n✅ Order confirmed: Romantic Bouquet — $90\n🚚 Same-day delivery\n\nWhat's the delivery address?", time: "2:12 PM" },
+        { role: "customer", msg: "123 Oak Street please", time: "2:14 PM" },
+        { role: "ai", msg: "Perfect! Your order is confirmed 🎉\n\nOrder #ORD-4821\n📍 123 Oak Street\n⏱️ Delivery by 5:00 PM\n💳 Payment link sent to your WhatsApp\n\nThank you, Sarah! We'll keep you updated.", time: "2:14 PM" },
+      ],
+      2: [
+        { role: "customer", msg: "I need something romantic under $50", time: "2:05 PM" },
+        { role: "ai", msg: "How romantic! 💕 Here are our best picks under $50:\n\n🌹 Classic Rose Dozen — $45\n🌸 Pastel Love Mix — $48\n💐 Sweet Surprise Bouquet — $49\n\nShall I add a free handwritten card? 🎁", time: "2:05 PM" },
+        { role: "customer", msg: "Yes please! The pastel mix sounds perfect", time: "2:08 PM" },
+        { role: "ai", msg: "Lovely! 🌸 Adding the Pastel Love Mix with a handwritten card.\n\nTo complete your order I'll need:\n1. Your delivery address\n2. Message for the card\n\nWhat would you like it to say?", time: "2:08 PM" },
+      ],
+      3: [
+        { role: "customer", msg: "Can you deliver today?", time: "1:50 PM" },
+        { role: "ai", msg: "Yes! We offer same-day delivery until 6 PM 🚚\n\nDelivery fee: $8 (free on orders over $80)\n📍 Within 15 miles of our shop\n⏱️ 2–4 hour delivery window\n\nWhat would you like to order?", time: "1:50 PM" },
+        { role: "customer", msg: "A sunflower bouquet please", time: "1:52 PM" },
+        { role: "ai", msg: "Great choice! ☀️ Our Sunflower Delight is $55 and absolutely stunning.\n\nI'll need your delivery address to confirm availability in your area — what's the address?", time: "1:52 PM" },
+      ],
+    };
+
+    const deliveries = [
+      { id: "#DEL-821", order: "#ORD-4821", customer: "Sarah Mitchell", address: "123 Oak St, Miami", product: "Romantic Rose Bouquet", driver: "Carlos V.", eta: "4:45 PM", status: "out_for_delivery", amount: 90 },
+      { id: "#DEL-820", order: "#ORD-4820", customer: "James Kowalski", address: "456 Maple Ave, Miami", product: "Premium Rose Dozen", driver: "Ana P.", eta: "5:30 PM", status: "scheduled", amount: 75 },
+      { id: "#DEL-819", order: "#ORD-4819", customer: "Maria Garcia", address: "789 Pine Rd, Miami", product: "Sunflower Delight", driver: "Carlos V.", eta: "6:00 PM", status: "scheduled", amount: 55 },
+      { id: "#DEL-818", order: "#ORD-4818", customer: "Tom Anderson", address: "321 Elm Blvd, Miami", product: "Wedding Arrangement", driver: "Marco L.", eta: "1:30 PM", status: "delivered", amount: 340 },
+      { id: "#DEL-817", order: "#ORD-4817", customer: "Lisa Robertson", address: "654 Cedar Ln, Miami", product: "Birthday Mix Bouquet", driver: "Ana P.", eta: "12:55 PM", status: "delivered", amount: 65 },
+    ];
+
+    const catalog = [
+      { id: 1, name: "Romantic Rose Bouquet", category: "Roses", price: 90, stock: 12, sold: 234, status: "active", emoji: "🌹" },
+      { id: 2, name: "Classic Red Dozen", category: "Roses", price: 45, stock: 28, sold: 412, status: "active", emoji: "🌹" },
+      { id: 3, name: "Long Stem Premium", category: "Roses", price: 75, stock: 8, sold: 178, status: "active", emoji: "🥀" },
+      { id: 4, name: "Sunflower Delight", category: "Sunflowers", price: 55, stock: 15, sold: 289, status: "active", emoji: "🌻" },
+      { id: 5, name: "Pastel Love Mix", category: "Mixed", price: 48, stock: 22, sold: 356, status: "active", emoji: "🌸" },
+      { id: 6, name: "Birthday Mix Bouquet", category: "Mixed", price: 65, stock: 18, sold: 445, status: "active", emoji: "💐" },
+      { id: 7, name: "Sweet Surprise", category: "Mixed", price: 49, stock: 0, sold: 167, status: "out_of_stock", emoji: "🌷" },
+      { id: 8, name: "White Orchid Elegance", category: "Orchids", price: 110, stock: 5, sold: 89, status: "active", emoji: "🌺" },
+      { id: 9, name: "Lavender Dreams", category: "Lavender", price: 60, stock: 20, sold: 198, status: "active", emoji: "💜" },
+      { id: 10, name: "Wedding Grand Arch", category: "Wedding", price: 480, stock: 3, sold: 22, status: "active", emoji: "👰" },
+    ];
+
+    // ─── SHARED COMPONENTS ─────────────────────────────────────────────────────────
+    const StatusBadge = ({ status }) => {
+      const styles = {
+        delivered: { bg: "rgba(76,175,80,0.12)", color: "#4caf50", label: "Delivered" },
+        pending: { bg: "rgba(244,167,185,0.15)", color: tokens.rose, label: "Pending" },
+        processing: { bg: "rgba(245,158,11,0.12)", color: tokens.amber, label: "Processing" },
+        out_of_stock: { bg: "rgba(239,68,68,0.12)", color: tokens.red, label: "Out of Stock" },
+        active: { bg: "rgba(76,175,80,0.12)", color: "#4caf50", label: "Active" },
+        resolved: { bg: "rgba(76,175,80,0.12)", color: "#4caf50", label: "Resolved" },
+        escalated: { bg: "rgba(245,158,11,0.12)", color: tokens.amber, label: "Escalated" },
+        out_for_delivery: { bg: "rgba(96,165,250,0.15)", color: "#60a5fa", label: "Out for Delivery" },
+        scheduled: { bg: "rgba(244,167,185,0.15)", color: tokens.rose, label: "Scheduled" },
+      };
+      const s = styles[status] || styles.active;
+      return (
+        <span style={{ background: s.bg, color: s.color, fontSize: 11, fontWeight: 500, padding: "3px 10px", borderRadius: 20, whiteSpace: "nowrap" }}>
+          {s.label}
+        </span>
+      );
+    };
+
+    const KpiCard = ({ label, value, change, changeType, icon, dark }) => (
+      <div style={{ background: dark ? "rgba(255,255,255,0.05)" : tokens.white, border: `1px solid ${dark ? "rgba(255,255,255,0.07)" : tokens.beigeMid}`, borderRadius: 16, padding: "20px 22px", transition: "transform 0.2s, box-shadow 0.2s" }}
+        onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = dark ? "0 8px 24px rgba(0,0,0,0.3)" : "0 8px 24px rgba(26,20,16,0.1)"; }}
+        onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "1px", color: dark ? "rgba(250,247,242,0.45)" : tokens.muted, marginBottom: 8 }}>{label}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 600, color: dark ? "#f5f0ea" : tokens.dark, lineHeight: 1 }}>{value}</div>
+          </div>
+          <div style={{ fontSize: 22, opacity: 0.8 }}>{icon}</div>
+        </div>
+        {change && (
+          <div style={{ fontSize: 12, marginTop: 10, color: changeType === "up" ? tokens.green : tokens.red }}>
+            {changeType === "up" ? "↑" : "↓"} {change}
+          </div>
+        )}
+      </div>
+    );
+
+    const customTooltipStyle = {
+      background: tokens.darkMid, border: "none", borderRadius: 10,
+      color: "#f5f0ea", fontSize: 12, padding: "8px 14px",
+      boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+    };
+
+    // ─── PAGES ─────────────────────────────────────────────────────────────────────
+    const OverviewPage = () => (
+      <div>
+        <div style={{ marginBottom: 28 }}>
+          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark, marginBottom: 4 }}>Good afternoon, Bloom & Petal 🌸</h1>
+          <p style={{ fontSize: 14, color: tokens.muted }}>Here's what's happening with your shop today — AI handled 94% of all conversations.</p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 28 }}>
+          <KpiCard label="Orders Today" value="47" change="18% vs yesterday" changeType="up" icon="📦" />
+          <KpiCard label="Revenue Today" value="$2,840" change="24% vs last week" changeType="up" icon="💰" />
+          <KpiCard label="AI Handled" value="94%" change="3% this week" changeType="up" icon="🤖" />
+          <KpiCard label="Avg Response" value="1.4s" change="92% faster" changeType="up" icon="⚡" />
+          <KpiCard label="Pending Orders" value="8" change="2 new" changeType="up" icon="⏳" />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 22 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 18 }}>Revenue This Year</div>
+            <ResponsiveContainer width="100%" height={200}>
+              <AreaChart data={revenueData}>
+                <defs>
+                  <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={tokens.rose} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={tokens.rose} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke={tokens.beigeMid} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
+                <Tooltip contentStyle={customTooltipStyle} formatter={v => [`$${v.toLocaleString()}`, "Revenue"]} />
+                <Area type="monotone" dataKey="revenue" stroke={tokens.rose} strokeWidth={2} fill="url(#revGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 22 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 18 }}>AI vs Human Conversations (This Week)</div>
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={weeklyData} barGap={4}>
+                <CartesianGrid strokeDasharray="3 3" stroke={tokens.beigeMid} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={customTooltipStyle} />
+                <Bar dataKey="ai" fill={tokens.rose} radius={[4, 4, 0, 0]} name="AI Handled" />
+                <Bar dataKey="human" fill={tokens.sage} radius={[4, 4, 0, 0]} name="Staff Handled" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 20 }}>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 22 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted }}>Recent Orders</div>
+            </div>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  {["Order", "Customer", "Product", "Amount", "Status"].map(h => (
+                    <th key={h} style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, padding: "0 0 10px", textAlign: "left", fontWeight: 500 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {orders.slice(0, 5).map(o => (
+                  <tr key={o.id} style={{ borderTop: `1px solid ${tokens.beige}` }}>
+                    <td style={{ fontSize: 12, color: tokens.light, padding: "10px 0" }}>{o.id}</td>
+                    <td style={{ fontSize: 13, color: tokens.dark, padding: "10px 8px 10px 0" }}>{o.customer.split(" ")[0]} {o.customer.split(" ")[1][0]}.</td>
+                    <td style={{ fontSize: 13, color: tokens.darkSoft, padding: "10px 8px 10px 0", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o.product}</td>
+                    <td style={{ fontSize: 13, fontWeight: 500, color: tokens.dark, padding: "10px 8px 10px 0" }}>${o.amount}</td>
+                    <td style={{ padding: "10px 0" }}><StatusBadge status={o.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 22 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 18 }}>Top Products</div>
+            <ResponsiveContainer width="100%" height={160}>
+              <PieChart>
+                <Pie data={productData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
+                  {productData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
+                </Pie>
+                <Tooltip contentStyle={customTooltipStyle} formatter={v => [`${v}%`, ""]} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+              {productData.map((p, i) => (
+                <div key={p.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: PIE_COLORS[i], flexShrink: 0 }} />
+                    <span style={{ color: tokens.darkSoft }}>{p.name}</span>
+                  </div>
+                  <span style={{ color: tokens.muted, fontWeight: 500 }}>{p.value}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+
+    const ConversationsPage = () => {
+      const [active, setActive] = useState(1);
+      const conv = conversations.find(c => c.id === active);
+      const history = chatHistory[active] || [];
+      const [newMsg, setNewMsg] = useState("");
+
+      return (
+        <div>
+          <div style={{ marginBottom: 24 }}>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Conversations</h1>
+            <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>AI is handling {conversations.filter(c => c.ai).length} of {conversations.length} active conversations</p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 0, background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, overflow: "hidden", minHeight: 520 }}>
+            <div style={{ borderRight: `1px solid ${tokens.beige}` }}>
+              <div style={{ padding: "14px 16px", borderBottom: `1px solid ${tokens.beige}` }}>
+                <input placeholder="Search conversations..." style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, background: tokens.beige, outline: "none" }} />
+              </div>
+              {conversations.map(c => (
+                <div key={c.id} onClick={() => setActive(c.id)}
+                  style={{ padding: "14px 16px", cursor: "pointer", borderBottom: `1px solid ${tokens.beige}`, background: active === c.id ? tokens.rosePale : "transparent", transition: "background 0.15s" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 38, height: 38, borderRadius: "50%", background: active === c.id ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : `linear-gradient(135deg, ${tokens.beigeMid}, ${tokens.light})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, color: active === c.id ? "#fff" : tokens.dark, flexShrink: 0 }}>
+                      {c.avatar}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: tokens.dark }}>{c.name}</span>
+                        <span style={{ fontSize: 11, color: tokens.light }}>{c.time}</span>
+                      </div>
+                      <div style={{ fontSize: 12, color: tokens.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.msg}</div>
+                      <div style={{ display: "flex", gap: 6, marginTop: 5, alignItems: "center" }}>
+                        <StatusBadge status={c.status} />
+                        {c.ai && <span style={{ fontSize: 10, background: "rgba(138,173,140,0.15)", color: tokens.sageDark, padding: "2px 7px", borderRadius: 10 }}>🤖 AI</span>}
+                        {c.unread > 0 && <span style={{ marginLeft: "auto", background: tokens.rose, color: "#fff", fontSize: 10, width: 18, height: 18, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>{c.unread}</span>}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ padding: "14px 20px", borderBottom: `1px solid ${tokens.beige}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, color: "#fff" }}>{conv?.avatar}</div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: tokens.dark }}>{conv?.name}</div>
+                    <div style={{ fontSize: 12, color: tokens.green }}>● Online</div>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {conv?.ai && <span style={{ fontSize: 11, background: "rgba(138,173,140,0.15)", color: tokens.sageDark, padding: "4px 10px", borderRadius: 20 }}>🤖 AI Active</span>}
+                  <button style={{ fontSize: 12, background: tokens.rosePale, color: tokens.rose, border: `1px solid ${tokens.roseMid}`, borderRadius: 20, padding: "4px 12px", cursor: "pointer", fontFamily: "inherit" }}>Take Over</button>
+                </div>
+              </div>
+              <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px", display: "flex", flexDirection: "column", gap: 12, background: "#f5f0ea", maxHeight: 380 }}>
+                {history.map((m, i) => (
+                  <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: m.role === "customer" ? "flex-end" : "flex-start", maxWidth: "75%", alignSelf: m.role === "customer" ? "flex-end" : "flex-start" }}>
+                    {m.role === "ai" && <div style={{ fontSize: 10, color: tokens.sage, marginBottom: 3, fontWeight: 500 }}>🤖 FlowerFlow AI</div>}
+                    <div style={{ background: m.role === "customer" ? "#dcf8c6" : tokens.white, padding: "9px 14px", borderRadius: 12, borderBottomRightRadius: m.role === "customer" ? 3 : 12, borderBottomLeftRadius: m.role === "ai" ? 3 : 12, fontSize: 13, lineHeight: 1.55, color: "#333", whiteSpace: "pre-line", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }}>
+                      {m.msg}
+                    </div>
+                    <div style={{ fontSize: 10, color: tokens.light, marginTop: 3 }}>{m.time}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ padding: "12px 16px", borderTop: `1px solid ${tokens.beige}`, display: "flex", gap: 10 }}>
+                <input value={newMsg} onChange={e => setNewMsg(e.target.value)} placeholder="Type a reply..." style={{ flex: 1, padding: "9px 14px", borderRadius: 24, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, outline: "none", background: tokens.beige }} />
+                <button onClick={() => setNewMsg("")} style={{ background: tokens.rose, border: "none", borderRadius: "50%", width: 38, height: 38, cursor: "pointer", fontSize: 16, color: "#fff" }}>↑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const OrdersPage = () => {
+      const [filter, setFilter] = useState("all");
+      const filtered = filter === "all" ? orders : orders.filter(o => o.status === filter);
+      return (
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
+            <div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Orders</h1>
+              <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>{orders.length} orders today · $2,840 revenue</p>
+            </div>
+            <button style={{ background: tokens.rose, color: "#fff", border: "none", borderRadius: 24, padding: "10px 20px", fontSize: 13, cursor: "pointer", fontFamily: "inherit", fontWeight: 500 }}>+ New Order</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+            {["all", "pending", "processing", "delivered"].map(f => (
+              <button key={f} onClick={() => setFilter(f)}
+                style={{ padding: "6px 16px", borderRadius: 20, border: `1px solid ${filter === f ? tokens.rose : tokens.beigeMid}`, background: filter === f ? tokens.rosePale : "transparent", color: filter === f ? tokens.rose : tokens.muted, fontSize: 12, cursor: "pointer", fontFamily: "inherit", textTransform: "capitalize", transition: "all 0.15s" }}>
+                {f === "all" ? "All Orders" : f.charAt(0).toUpperCase() + f.slice(1)}
+              </button>
+            ))}
+          </div>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, overflow: "hidden" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ background: tokens.beige }}>
+                  {["Order ID", "Customer", "Product", "Amount", "Channel", "Time", "Status", "Actions"].map(h => (
+                    <th key={h} style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, padding: "12px 16px", textAlign: "left", fontWeight: 500, whiteSpace: "nowrap" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((o, i) => (
+                  <tr key={o.id} style={{ borderTop: `1px solid ${tokens.beige}`, transition: "background 0.15s" }}
+                    onMouseEnter={e => e.currentTarget.style.background = tokens.rosePale}
+                    onMouseLeave={e => e.currentTarget.style.background = ""}>
+                    <td style={{ fontSize: 12, color: tokens.light, padding: "13px 16px", fontFamily: "monospace" }}>{o.id}</td>
+                    <td style={{ fontSize: 13, color: tokens.dark, padding: "13px 16px", fontWeight: 500 }}>{o.customer}</td>
+                    <td style={{ fontSize: 13, color: tokens.darkSoft, padding: "13px 16px" }}>{o.product}</td>
+                    <td style={{ fontSize: 13, fontWeight: 600, color: tokens.dark, padding: "13px 16px" }}>${o.amount}</td>
+                    <td style={{ padding: "13px 16px" }}>
+                      <span style={{ fontSize: 11, background: o.channel === "AI" ? "rgba(138,173,140,0.15)" : "rgba(244,167,185,0.15)", color: o.channel === "AI" ? tokens.sageDark : tokens.rose, padding: "3px 9px", borderRadius: 20 }}>
+                        {o.channel === "AI" ? "🤖 AI" : "👤 Staff"}
+                      </span>
+                    </td>
+                    <td style={{ fontSize: 12, color: tokens.muted, padding: "13px 16px" }}>{o.time}</td>
+                    <td style={{ padding: "13px 16px" }}><StatusBadge status={o.status} /></td>
+                    <td style={{ padding: "13px 16px" }}>
+                      <button style={{ fontSize: 11, background: "transparent", border: `1px solid ${tokens.beigeMid}`, borderRadius: 8, padding: "4px 10px", cursor: "pointer", color: tokens.muted, fontFamily: "inherit" }}>View</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    };
+
+    const DeliveriesPage = () => (
+      <div>
+        <div style={{ marginBottom: 24 }}>
+          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Deliveries</h1>
+          <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>5 deliveries today · 2 completed · 3 in progress</p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 28 }}>
+          <KpiCard label="Total Today" value="5" icon="🚚" />
+          <KpiCard label="Completed" value="2" change="on schedule" changeType="up" icon="✅" />
+          <KpiCard label="Out for Delivery" value="1" icon="🛵" />
+          <KpiCard label="Scheduled" value="2" icon="📅" />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {deliveries.map(d => (
+            <div key={d.id} style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 14, padding: "18px 22px", display: "flex", alignItems: "center", gap: 20, transition: "all 0.2s" }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = tokens.roseMid; e.currentTarget.style.boxShadow = "0 4px 16px rgba(244,167,185,0.15)"; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = tokens.beigeMid; e.currentTarget.style.boxShadow = ""; }}>
+              <div style={{ width: 48, height: 48, borderRadius: "50%", background: d.status === "delivered" ? "rgba(76,175,80,0.1)" : d.status === "out_for_delivery" ? "rgba(96,165,250,0.1)" : tokens.rosePale, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>
+                {d.status === "delivered" ? "✅" : d.status === "out_for_delivery" ? "🛵" : "📅"}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                  <div>
+                    <span style={{ fontSize: 14, fontWeight: 500, color: tokens.dark }}>{d.customer}</span>
+                    <span style={{ fontSize: 12, color: tokens.muted, marginLeft: 10 }}>{d.id}</span>
+                  </div>
+                  <StatusBadge status={d.status} />
+                </div>
+                <div style={{ fontSize: 13, color: tokens.darkSoft, marginBottom: 4 }}>{d.product}</div>
+                <div style={{ display: "flex", gap: 20, fontSize: 12, color: tokens.muted, flexWrap: "wrap" }}>
+                  <span>📍 {d.address}</span>
+                  <span>👤 {d.driver}</span>
+                  <span>⏱️ ETA: {d.eta}</span>
+                  <span style={{ fontWeight: 600, color: tokens.dark }}>${d.amount}</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button style={{ fontSize: 11, border: `1px solid ${tokens.beigeMid}`, background: "transparent", borderRadius: 8, padding: "6px 12px", cursor: "pointer", color: tokens.muted, fontFamily: "inherit" }}>Track</button>
+                {d.status !== "delivered" && <button style={{ fontSize: 11, border: "none", background: tokens.rosePale, borderRadius: 8, padding: "6px 12px", cursor: "pointer", color: tokens.rose, fontFamily: "inherit" }}>Contact</button>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+
+    const CatalogPage = () => {
+      const [view, setView] = useState("grid");
+      return (
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
+            <div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Flower Catalog</h1>
+              <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>{catalog.length} products · {catalog.filter(p => p.status === "active").length} active · {catalog.filter(p => p.stock === 0).length} out of stock</p>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button onClick={() => setView("grid")} style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${view === "grid" ? tokens.rose : tokens.beigeMid}`, background: view === "grid" ? tokens.rosePale : "transparent", color: view === "grid" ? tokens.rose : tokens.muted, cursor: "pointer", fontSize: 13 }}>⊞</button>
+              <button onClick={() => setView("list")} style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${view === "list" ? tokens.rose : tokens.beigeMid}`, background: view === "list" ? tokens.rosePale : "transparent", color: view === "list" ? tokens.rose : tokens.muted, cursor: "pointer", fontSize: 13 }}>☰</button>
+              <button style={{ background: tokens.rose, color: "#fff", border: "none", borderRadius: 24, padding: "9px 18px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>+ Add Product</button>
+            </div>
+          </div>
+          {view === "grid" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+              {catalog.map(p => (
+                <div key={p.id} style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 14, overflow: "hidden", transition: "all 0.2s", cursor: "pointer" }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(26,20,16,0.1)"; e.currentTarget.style.borderColor = tokens.roseMid; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; e.currentTarget.style.borderColor = tokens.beigeMid; }}>
+                  <div style={{ background: p.stock === 0 ? "rgba(232,221,208,0.5)" : tokens.beige, height: 100, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42, opacity: p.stock === 0 ? 0.4 : 1 }}>{p.emoji}</div>
+                  <div style={{ padding: "14px 16px" }}>
+                    <div style={{ fontSize: 12, color: tokens.muted, marginBottom: 4 }}>{p.category}</div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: tokens.dark, marginBottom: 8, lineHeight: 1.3 }}>{p.name}</div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                      <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: tokens.dark }}>${p.price}</span>
+                      <StatusBadge status={p.status} />
+                    </div>
+                    <div style={{ fontSize: 11, color: tokens.light }}>Stock: {p.stock} · Sold: {p.sold}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, overflow: "hidden" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ background: tokens.beige }}>
+                    {["", "Name", "Category", "Price", "Stock", "Sold", "Status", ""].map((h, i) => (
+                      <th key={i} style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, padding: "12px 16px", textAlign: "left", fontWeight: 500 }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {catalog.map(p => (
+                    <tr key={p.id} style={{ borderTop: `1px solid ${tokens.beige}` }}
+                      onMouseEnter={e => e.currentTarget.style.background = tokens.rosePale}
+                      onMouseLeave={e => e.currentTarget.style.background = ""}>
+                      <td style={{ padding: "12px 16px", fontSize: 24 }}>{p.emoji}</td>
+                      <td style={{ fontSize: 13, fontWeight: 500, color: tokens.dark, padding: "12px 16px" }}>{p.name}</td>
+                      <td style={{ fontSize: 12, color: tokens.muted, padding: "12px 16px" }}>{p.category}</td>
+                      <td style={{ fontSize: 14, fontWeight: 600, color: tokens.dark, padding: "12px 16px" }}>${p.price}</td>
+                      <td style={{ fontSize: 13, color: p.stock === 0 ? tokens.red : p.stock < 6 ? tokens.amber : tokens.dark, padding: "12px 16px", fontWeight: p.stock < 6 ? 600 : 400 }}>{p.stock}</td>
+                      <td style={{ fontSize: 13, color: tokens.muted, padding: "12px 16px" }}>{p.sold}</td>
+                      <td style={{ padding: "12px 16px" }}><StatusBadge status={p.status} /></td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <button style={{ fontSize: 11, border: `1px solid ${tokens.beigeMid}`, background: "transparent", borderRadius: 8, padding: "4px 10px", cursor: "pointer", color: tokens.muted, fontFamily: "inherit" }}>Edit</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const AnalyticsPage = () => (
+      <div>
+        <div style={{ marginBottom: 24 }}>
+          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Analytics</h1>
+          <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>Performance insights for Bloom & Petal Florals — last 12 months</p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 28 }}>
+          <KpiCard label="Annual Revenue" value="$87.2k" change="34% YoY" changeType="up" icon="📈" />
+          <KpiCard label="Total Orders" value="1,649" change="28% YoY" changeType="up" icon="📦" />
+          <KpiCard label="Avg Order Value" value="$52.9" change="$6.2 increase" changeType="up" icon="💵" />
+          <KpiCard label="AI Efficiency" value="94%" change="from 71% last year" changeType="up" icon="🤖" />
+        </div>
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 24 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 20 }}>Monthly Revenue & Orders</div>
+            <ResponsiveContainer width="100%" height={240}>
+              <AreaChart data={revenueData}>
+                <defs>
+                  <linearGradient id="revGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={tokens.rose} stopOpacity={0.25} />
+                    <stop offset="95%" stopColor={tokens.rose} stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="ordGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={tokens.sage} stopOpacity={0.2} />
+                    <stop offset="95%" stopColor={tokens.sage} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke={tokens.beigeMid} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={customTooltipStyle} />
+                <Area yAxisId="left" type="monotone" dataKey="revenue" stroke={tokens.rose} strokeWidth={2.5} fill="url(#revGrad2)" name="Revenue ($)" />
+                <Area yAxisId="right" type="monotone" dataKey="orders" stroke={tokens.sage} strokeWidth={2} fill="url(#ordGrad)" name="Orders" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 24 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 20 }}>Best Sales Days</div>
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={[
+                { day: "Mon", orders: 18 }, { day: "Tue", orders: 22 }, { day: "Wed", orders: 15 },
+                { day: "Thu", orders: 26 }, { day: "Fri", orders: 34 }, { day: "Sat", orders: 42 }, { day: "Sun", orders: 28 }
+              ]}>
+                <CartesianGrid strokeDasharray="3 3" stroke={tokens.beigeMid} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: tokens.muted }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={customTooltipStyle} />
+                <Bar dataKey="orders" fill={tokens.rose} radius={[5, 5, 0, 0]} name="Avg Orders" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 24 }}>
+            <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 18 }}>Top Occasions</div>
+            {[
+              { label: "Valentine's Day", pct: 28, color: tokens.rose },
+              { label: "Birthdays", pct: 22, color: tokens.roseMid },
+              { label: "Anniversaries", pct: 18, color: tokens.sage },
+              { label: "Mother's Day", pct: 16, color: tokens.sageDark },
+              { label: "Weddings", pct: 10, color: tokens.beigeMid },
+              { label: "Other", pct: 6, color: tokens.light },
+            ].map(o => (
+              <div key={o.label} style={{ marginBottom: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: tokens.darkSoft, marginBottom: 5 }}>
+                  <span>{o.label}</span><span style={{ fontWeight: 600 }}>{o.pct}%</span>
+                </div>
+                <div style={{ height: 6, background: tokens.beige, borderRadius: 3, overflow: "hidden" }}>
+                  <div style={{ width: `${o.pct * 3.57}%`, height: "100%", background: o.color, borderRadius: 3 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const SettingsPage = () => {
+      const [aiEnabled, setAiEnabled] = useState(true);
+      const [notifs, setNotifs] = useState(true);
+      const [autoOrder, setAutoOrder] = useState(true);
+      const [lang, setLang] = useState("English");
+
+      const Toggle = ({ val, onChange }) => (
+        <div onClick={() => onChange(!val)} style={{ width: 44, height: 24, borderRadius: 12, background: val ? tokens.rose : tokens.beigeMid, cursor: "pointer", position: "relative", transition: "background 0.2s", flexShrink: 0 }}>
+          <div style={{ position: "absolute", top: 3, left: val ? 22 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.2)", transition: "left 0.2s" }} />
+        </div>
+      );
+
+      const Section = ({ title, children }) => (
+        <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: 24, marginBottom: 20 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: tokens.dark, marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${tokens.beige}` }}>{title}</div>
+          {children}
+        </div>
+      );
+
+      const Row = ({ label, sub, control }) => (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: `1px solid ${tokens.beige}` }}>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: tokens.dark }}>{label}</div>
+            {sub && <div style={{ fontSize: 12, color: tokens.muted, marginTop: 2 }}>{sub}</div>}
+          </div>
+          {control}
+        </div>
+      );
+
+      return (
+        <div>
+          <div style={{ marginBottom: 24 }}>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, color: tokens.dark }}>Settings</h1>
+            <p style={{ fontSize: 14, color: tokens.muted, marginTop: 4 }}>Manage your FlowerFlow AI configuration</p>
+          </div>
+          <Section title="🤖 AI Assistant">
+            <Row label="AI Responses" sub="Automatically reply to customer messages" control={<Toggle val={aiEnabled} onChange={setAiEnabled} />} />
+            <Row label="Auto Order Taking" sub="AI collects order details without staff intervention" control={<Toggle val={autoOrder} onChange={setAutoOrder} />} />
+            <Row label="Response Language" sub="Primary language for AI responses" control={
+              <select value={lang} onChange={e => setLang(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, background: tokens.beige, cursor: "pointer" }}>
+                <option>English</option><option>Spanish</option><option>Portuguese</option><option>French</option>
+              </select>
+            } />
+          </Section>
+          <Section title="🔔 Notifications">
+            <Row label="New Order Alerts" sub="Get notified when a new order is placed" control={<Toggle val={notifs} onChange={setNotifs} />} />
+            <Row label="Escalation Alerts" sub="Notify when AI escalates to human team" control={<Toggle val={true} onChange={() => {}} />} />
+            <Row label="Daily Summary" sub="Receive a daily performance digest at 8 AM" control={<Toggle val={true} onChange={() => {}} />} />
+          </Section>
+          <Section title="🏪 Shop Details">
+            <Row label="Business Name" control={<input defaultValue="Bloom & Petal Florals" style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, background: tokens.beige, width: 220 }} />} />
+            <Row label="WhatsApp Number" control={<input defaultValue="+1 (305) 555-0192" style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, background: tokens.beige, width: 180 }} />} />
+            <Row label="Delivery Zone" control={<input defaultValue="15 miles" style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${tokens.beigeMid}`, fontSize: 13, fontFamily: "inherit", color: tokens.dark, background: tokens.beige, width: 100 }} />} />
+          </Section>
+          <div style={{ display: "flex", gap: 12 }}>
+            <button style={{ background: tokens.rose, color: "#fff", border: "none", borderRadius: 24, padding: "11px 28px", fontSize: 14, cursor: "pointer", fontFamily: "inherit", fontWeight: 500 }}>Save Changes</button>
+            <button style={{ background: "transparent", color: tokens.muted, border: `1px solid ${tokens.beigeMid}`, borderRadius: 24, padding: "10px 24px", fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>Cancel</button>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── DASHBOARD SHELL ───────────────────────────────────────────────────────────
+    const navItems = [
+      { id: "overview", label: "Overview", icon: "📊" },
+      { id: "conversations", label: "Conversations", icon: "💬" },
+      { id: "orders", label: "Orders", icon: "📦" },
+      { id: "deliveries", label: "Deliveries", icon: "🚚" },
+      { id: "catalog", label: "Catalog", icon: "🌸" },
+      { id: "analytics", label: "Analytics", icon: "📈" },
+      { id: "settings", label: "Settings", icon: "⚙️" },
+    ];
+
+    const DashboardApp = ({ onClose }) => {
+      const [activePage, setActivePage] = useState("overview");
+      const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
+
+      useEffect(() => {
+        const onResize = () => setSidebarOpen(window.innerWidth >= 768);
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, []);
+
+      const pageMap = {
+        overview: <OverviewPage />,
+        conversations: <ConversationsPage />,
+        orders: <OrdersPage />,
+        deliveries: <DeliveriesPage />,
+        catalog: <CatalogPage />,
+        analytics: <AnalyticsPage />,
+        settings: <SettingsPage />,
+      };
+
+      return (
+        <div style={{ position: "fixed", inset: 0, zIndex: 9000, background: tokens.cream, display: "flex", flexDirection: "column", fontFamily: "'DM Sans', sans-serif" }}>
+          <style>{`
+            @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+          `}</style>
+          <div style={{ height: 56, background: tokens.white, borderBottom: `1px solid ${tokens.beigeMid}`, display: "flex", alignItems: "center", padding: "0 20px", gap: 16, flexShrink: 0 }}>
+            <button onClick={() => setSidebarOpen(s => !s)} aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={sidebarOpen} className="sidebar-toggle" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: tokens.muted, padding: 4 }}>☰</button>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>🌸</div>
+              <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18, fontWeight: 600, color: tokens.dark }}>FlowerFlow <span style={{ color: tokens.rose }}>AI</span></span>
+            </div>
+            <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
+              <div style={{ background: tokens.beige, borderRadius: 20, padding: "6px 16px", fontSize: 12, color: tokens.muted, display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ width: 7, height: 7, borderRadius: "50%", background: tokens.green, animation: "pulse 2s infinite" }} />
+                AI Active · 94% handled today
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ fontSize: 12, color: tokens.muted, textAlign: "right" }}>
+                <div style={{ color: tokens.dark, fontWeight: 500 }}>Bloom & Petal</div>
+                <div>Miami, FL</div>
+              </div>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "#fff", fontWeight: 600 }}>BP</div>
+            </div>
+            <button onClick={onClose} style={{ background: tokens.beige, border: `1px solid ${tokens.beigeMid}`, borderRadius: 8, cursor: "pointer", padding: "6px 14px", fontSize: 12, color: tokens.muted, fontFamily: "inherit" }}>
+              ← Landing
+            </button>
+          </div>
+          <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+            <div style={{ width: sidebarOpen ? 220 : 0, minWidth: sidebarOpen ? 220 : 0, background: tokens.white, borderRight: `1px solid ${tokens.beigeMid}`, display: "flex", flexDirection: "column", transition: "width 0.25s, min-width 0.25s", overflow: "hidden", flexShrink: 0 }}>
+              <div style={{ padding: "20px 12px 12px", flex: 1 }}>
+                <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 2, color: tokens.light, padding: "0 10px", marginBottom: 10 }}>Navigation</div>
+                {navItems.map(item => (
+                  <button key={item.id} onClick={() => setActivePage(item.id)} className="dashboard-nav-btn"
+                    style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, border: "none", background: activePage === item.id ? tokens.rosePale : "transparent", color: activePage === item.id ? tokens.rose : tokens.muted, fontSize: 13, cursor: "pointer", fontFamily: "inherit", fontWeight: activePage === item.id ? 500 : 400, transition: "all 0.15s", textAlign: "left", marginBottom: 2, borderLeft: activePage === item.id ? `3px solid ${tokens.rose}` : "3px solid transparent" }}
+                    onMouseEnter={e => { if (activePage !== item.id) { e.currentTarget.style.background = tokens.beige; e.currentTarget.style.color = tokens.dark; } }}
+                    onMouseLeave={e => { if (activePage !== item.id) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = tokens.muted; } }}>
+                    <span style={{ fontSize: 16 }}>{item.icon}</span>
+                    <span style={{ whiteSpace: "nowrap" }}>{item.label}</span>
+                    {item.id === "conversations" && <span style={{ marginLeft: "auto", background: tokens.rose, color: "#fff", fontSize: 10, width: 18, height: 18, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>6</span>}
+                    {item.id === "orders" && <span style={{ marginLeft: "auto", background: "rgba(245,158,11,0.15)", color: tokens.amber, fontSize: 10, padding: "1px 7px", borderRadius: 10, flexShrink: 0 }}>8</span>}
+                  </button>
+                ))}
+              </div>
+              <div style={{ padding: "12px 20px 20px", borderTop: `1px solid ${tokens.beige}` }}>
+                <div style={{ fontSize: 11, color: tokens.muted, marginBottom: 6 }}>Plan</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: 12, fontWeight: 500, color: tokens.dark }}>Professional</span>
+                  <span style={{ fontSize: 10, background: tokens.rosePale, color: tokens.rose, padding: "2px 8px", borderRadius: 10 }}>Active</span>
+                </div>
+              </div>
+            </div>
+            <div style={{ flex: 1, overflow: "auto", padding: "28px 32px", background: tokens.cream }}>
+              <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+                {pageMap[activePage]}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── FAQ ITEM (extracted so we don't violate hook rules inside .map) ──────────
+    const FaqItem = ({ q, a }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div style={{ borderBottom: `1px solid ${tokens.beigeMid}`, padding: "20px 0" }}>
+          <button onClick={() => setOpen(!open)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 500, color: tokens.dark, textAlign: "left", gap: 16 }}>
+            {q} <span style={{ fontSize: 20, color: tokens.rose, flexShrink: 0, transition: "transform 0.2s", transform: open ? "rotate(45deg)" : "none" }}>+</span>
+          </button>
+          {open && <div style={{ fontSize: 14, color: tokens.muted, lineHeight: 1.75, marginTop: 12, paddingRight: 32 }}>{a}</div>}
+        </div>
+      );
+    };
+
+    // ─── BOOKING MODAL ─────────────────────────────────────────────────────────────
+    const BookingModal = ({ onClose }) => {
+      const [step, setStep] = useState("select"); // select | details | confirmed
+      const [monthOffset, setMonthOffset] = useState(0);
+      const [selectedDate, setSelectedDate] = useState(null);
+      const [selectedTime, setSelectedTime] = useState(null);
+      const [form, setForm] = useState({ name: "", email: "", company: "", topic: "", website: "" });
+
+      const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      // Escape to close + body scroll lock while modal is open
+      useEffect(() => {
+        const onKey = (e) => { if (e.key === "Escape") onClose(); };
+        document.addEventListener("keydown", onKey);
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+          document.removeEventListener("keydown", onKey);
+          document.body.style.overflow = prevOverflow;
+        };
+      }, [onClose]);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const viewMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+      const year = viewMonth.getFullYear();
+      const month = viewMonth.getMonth();
+      const monthName = viewMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // 0 = Monday
+      const daysInMonth = lastDay.getDate();
+
+      const isAvailable = (date) => {
+        if (date < today) return false;
+        const day = date.getDay();
+        if (day === 0 || day === 6) return false; // weekends off
+        if (date.getDate() % 11 === 0) return false; // mock: fully booked
+        return true;
+      };
+
+      const isSameDate = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+      const allSlots = ["9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM"];
+
+      const bookedFor = (date) => {
+        if (!date) return new Set();
+        const d = date.getDate();
+        return new Set(allSlots.filter((_, i) => (d * 3 + i) % 5 === 0 || (d + i) % 7 === 1));
+      };
+
+      const cells = [];
+      for (let i = 0; i < startWeekday; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const canGoPrev = monthOffset > 0;
+      const canGoNext = monthOffset < 5;
+      const validForm = form.name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+
+      const submitBooking = () => {
+        if (!validForm) return;
+        if (form.website) return; // honeypot: silently drop spam bots
+        setStep("confirmed");
+      };
+
+      return (
+        <div onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="booking-title" style={{ position: "fixed", inset: 0, zIndex: 9500, background: "rgba(26,20,16,0.55)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'DM Sans', sans-serif" }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: tokens.cream, borderRadius: 22, maxWidth: 880, width: "100%", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 30px 80px rgba(26,20,16,0.4)", position: "relative", animation: "fadeUp 0.3s ease" }}>
+            <button onClick={onClose} aria-label="Close booking dialog" className="modal-close-btn" style={{ position: "absolute", top: 16, right: 16, background: tokens.beige, border: `1px solid ${tokens.beigeMid}`, borderRadius: "50%", width: 44, height: 44, cursor: "pointer", fontSize: 18, color: tokens.muted, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2, lineHeight: 1, padding: 0 }}>×</button>
+
+            <div className="booking-modal-header" style={{ padding: "30px 36px 22px", borderBottom: `1px solid ${tokens.beigeMid}` }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, fontWeight: 600, marginBottom: 6 }}>— Book a Demo —</div>
+              <h2 id="booking-title" style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, fontWeight: 500, color: tokens.dark, marginBottom: 10 }}>Schedule a Call With Our Team</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <div style={{ display: "flex" }} aria-hidden="true">
+                  {[`linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, `linear-gradient(135deg, ${tokens.sage}, ${tokens.sageDark})`, `linear-gradient(135deg, ${tokens.roseMid}, ${tokens.rose})`].map((bg, i) => (
+                    <div key={i} style={{ width: 26, height: 26, borderRadius: "50%", background: bg, border: `2px solid ${tokens.cream}`, marginLeft: i === 0 ? 0 : -8 }} />
+                  ))}
+                </div>
+                <p style={{ fontSize: 13, color: tokens.muted }}>30-min call with the FlowerFlow team · Mon–Fri · Times shown in <strong style={{ color: tokens.darkSoft, fontWeight: 500 }}>{userTimezone}</strong></p>
+              </div>
+            </div>
+
+            {step === "select" && (
+              <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr" }}>
+                <div className="booking-col-calendar" style={{ padding: "26px 30px", borderRight: `1px solid ${tokens.beigeMid}` }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+                    <button onClick={() => canGoPrev && setMonthOffset(m => m - 1)} disabled={!canGoPrev} aria-label="Previous month" className="month-nav-btn" style={{ background: canGoPrev ? tokens.white : "transparent", border: `1px solid ${tokens.beigeMid}`, borderRadius: 8, padding: "5px 12px", cursor: canGoPrev ? "pointer" : "not-allowed", color: canGoPrev ? tokens.dark : tokens.light, fontSize: 14, fontFamily: "inherit" }}>‹</button>
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18, fontWeight: 600, color: tokens.dark }} aria-live="polite">{monthName}</div>
+                    <button onClick={() => canGoNext && setMonthOffset(m => m + 1)} disabled={!canGoNext} aria-label="Next month" className="month-nav-btn" style={{ background: canGoNext ? tokens.white : "transparent", border: `1px solid ${tokens.beigeMid}`, borderRadius: 8, padding: "5px 12px", cursor: canGoNext ? "pointer" : "not-allowed", color: canGoNext ? tokens.dark : tokens.light, fontSize: 14, fontFamily: "inherit" }}>›</button>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 6 }}>
+                    {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => (
+                      <div key={d} style={{ fontSize: 10, fontWeight: 600, color: tokens.muted, textTransform: "uppercase", letterSpacing: 1, textAlign: "center", padding: "6px 0" }}>{d}</div>
+                    ))}
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+                    {cells.map((date, i) => {
+                      if (!date) return <div key={i} />;
+                      const avail = isAvailable(date);
+                      const selected = isSameDate(date, selectedDate);
+                      const isToday = isSameDate(date, today);
+                      return (
+                        <button key={i} disabled={!avail} onClick={() => { setSelectedDate(date); setSelectedTime(null); }} className="calendar-day-btn"
+                          style={{
+                            aspectRatio: "1",
+                            background: selected ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : avail ? tokens.white : "transparent",
+                            color: selected ? "#fff" : avail ? tokens.dark : tokens.light,
+                            border: `1px solid ${selected ? tokens.rose : avail ? tokens.beigeMid : "transparent"}`,
+                            borderRadius: 10, fontSize: 13, fontWeight: selected || isToday ? 600 : 400, fontFamily: "inherit",
+                            cursor: avail ? "pointer" : "not-allowed",
+                            opacity: !avail ? 0.4 : 1,
+                            transition: "all 0.15s",
+                            position: "relative", padding: 0,
+                          }}>
+                          {date.getDate()}
+                          {isToday && !selected && <div style={{ width: 4, height: 4, borderRadius: "50%", background: tokens.rose, position: "absolute", bottom: 4, left: "50%", transform: "translateX(-50%)" }} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div style={{ display: "flex", gap: 14, marginTop: 18, fontSize: 11, color: tokens.muted, flexWrap: "wrap" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ width: 10, height: 10, background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 3 }} /> Available
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ width: 10, height: 10, background: tokens.rose, borderRadius: 3 }} /> Selected
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ width: 10, height: 10, background: tokens.beigeMid, borderRadius: 3, opacity: 0.5 }} /> Unavailable
+                    </div>
+                  </div>
+                </div>
+
+                <div className="booking-col-times" style={{ padding: "26px 30px" }}>
+                  {selectedDate ? (
+                    <>
+                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1.5, color: tokens.muted, marginBottom: 6, fontWeight: 600 }}>Select a time</div>
+                      <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18, fontWeight: 600, color: tokens.dark, marginBottom: 16 }}>
+                        {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxHeight: 250, overflowY: "auto", paddingRight: 4 }}>
+                        {allSlots.map(slot => {
+                          const taken = bookedFor(selectedDate).has(slot);
+                          const sel = slot === selectedTime;
+                          return (
+                            <button key={slot} disabled={taken} onClick={() => setSelectedTime(slot)} className="time-slot-btn"
+                              style={{
+                                padding: "10px 12px", borderRadius: 10,
+                                border: `1px solid ${sel ? tokens.rose : tokens.beigeMid}`,
+                                background: sel ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : taken ? "transparent" : tokens.white,
+                                color: sel ? "#fff" : taken ? tokens.light : tokens.dark,
+                                fontSize: 13, fontWeight: sel ? 600 : 400, fontFamily: "inherit",
+                                cursor: taken ? "not-allowed" : "pointer",
+                                textDecoration: taken ? "line-through" : "none",
+                                opacity: taken ? 0.5 : 1,
+                                transition: "all 0.15s",
+                              }}>
+                              {slot}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button onClick={() => selectedTime && setStep("details")} disabled={!selectedTime}
+                        style={{ marginTop: 20, width: "100%", background: selectedTime ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : tokens.beigeMid, color: selectedTime ? "#fff" : tokens.light, border: "none", borderRadius: 50, padding: "12px 22px", fontSize: 14, fontWeight: 500, cursor: selectedTime ? "pointer" : "not-allowed", fontFamily: "inherit", transition: "all 0.2s" }}>
+                        Continue →
+                      </button>
+                    </>
+                  ) : (
+                    <div style={{ minHeight: 300, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "30px 20px", color: tokens.muted }}>
+                      <div style={{ fontSize: 42, marginBottom: 14 }}>📅</div>
+                      <div style={{ fontSize: 15, fontWeight: 500, color: tokens.dark, marginBottom: 6 }}>Pick a date</div>
+                      <div style={{ fontSize: 13, lineHeight: 1.6 }}>Select an available day on the calendar to see the open time slots.</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === "details" && (
+              <div className="booking-details-body" style={{ padding: "26px 36px 32px" }}>
+                <button onClick={() => setStep("select")} style={{ background: "transparent", border: "none", color: tokens.muted, cursor: "pointer", fontSize: 13, fontFamily: "inherit", padding: 0, marginBottom: 14 }}>← Back to calendar</button>
+                <div style={{ background: tokens.rosePale, border: `1px solid ${tokens.roseMid}`, borderRadius: 12, padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+                  <div>
+                    <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.rose, fontWeight: 600, marginBottom: 4 }}>Your Selection</div>
+                    <div style={{ fontSize: 14, color: tokens.dark, fontWeight: 500 }}>
+                      {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} · {selectedTime}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 22 }}>🌸</div>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 500, color: tokens.dark, display: "block", marginBottom: 6 }}>Your Name *</label>
+                    <input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Jane Doe" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${tokens.beigeMid}`, fontSize: 14, fontFamily: "inherit", color: tokens.dark, background: tokens.white, outline: "none" }} />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 500, color: tokens.dark, display: "block", marginBottom: 6 }}>Email *</label>
+                    <input value={form.email} onChange={e => setForm({...form, email: e.target.value})} type="email" placeholder="jane@florist.com" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${tokens.beigeMid}`, fontSize: 14, fontFamily: "inherit", color: tokens.dark, background: tokens.white, outline: "none" }} />
+                  </div>
+                </div>
+                <div style={{ marginBottom: 16 }}>
+                  <label style={{ fontSize: 12, fontWeight: 500, color: tokens.dark, display: "block", marginBottom: 6 }}>Business Name</label>
+                  <input value={form.company} onChange={e => setForm({...form, company: e.target.value})} placeholder="Bloom & Petal Florals" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${tokens.beigeMid}`, fontSize: 14, fontFamily: "inherit", color: tokens.dark, background: tokens.white, outline: "none" }} />
+                </div>
+                <div style={{ marginBottom: 22 }}>
+                  <label style={{ fontSize: 12, fontWeight: 500, color: tokens.dark, display: "block", marginBottom: 6 }}>What would you like to discuss?</label>
+                  <textarea value={form.topic} onChange={e => setForm({...form, topic: e.target.value})} placeholder="I'd love to learn how FlowerFlow could automate orders for my shop..." rows={3} style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${tokens.beigeMid}`, fontSize: 14, fontFamily: "inherit", color: tokens.dark, background: tokens.white, outline: "none", resize: "vertical" }} />
+                </div>
+                {/* Honeypot field — hidden from humans, bots fill it in */}
+                <input type="text" name="website" value={form.website} onChange={e => setForm({...form, website: e.target.value})} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
+                <button onClick={submitBooking} disabled={!validForm}
+                  style={{ width: "100%", background: validForm ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : tokens.beigeMid, color: validForm ? "#fff" : tokens.light, border: "none", borderRadius: 50, padding: "14px 22px", fontSize: 15, fontWeight: 500, cursor: validForm ? "pointer" : "not-allowed", fontFamily: "inherit", transition: "all 0.2s" }}>
+                  🌸 Confirm Booking
+                </button>
+              </div>
+            )}
+
+            {step === "confirmed" && (
+              <div style={{ padding: "48px 36px", textAlign: "center" }}>
+                <div style={{ width: 72, height: 72, borderRadius: "50%", background: tokens.sagePale, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "0 auto 20px" }}>✅</div>
+                <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, fontWeight: 500, color: tokens.dark, marginBottom: 10 }}>You're all set!</h3>
+                <p style={{ fontSize: 14, color: tokens.muted, marginBottom: 24, lineHeight: 1.6 }}>We've sent a calendar invite to <strong style={{ color: tokens.dark }}>{form.email}</strong>. Looking forward to meeting you!</p>
+                <div style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 14, padding: "20px 22px", maxWidth: 380, margin: "0 auto 24px", textAlign: "left" }}>
+                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 14 }}>
+                    <div style={{ fontSize: 20 }}>📅</div>
+                    <div>
+                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, fontWeight: 600 }}>Date & Time</div>
+                      <div style={{ fontSize: 14, color: tokens.dark, fontWeight: 500 }}>
+                        {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                      </div>
+                      <div style={{ fontSize: 13, color: tokens.darkSoft }}>{selectedTime} · 30 minutes</div>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                    <div style={{ fontSize: 20 }}>👋</div>
+                    <div>
+                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, fontWeight: 600 }}>Hosted by</div>
+                      <div style={{ fontSize: 14, color: tokens.dark, fontWeight: 500 }}>FlowerFlow Team</div>
+                      <div style={{ fontSize: 13, color: tokens.darkSoft }}>Google Meet link in your email</div>
+                    </div>
+                  </div>
+                </div>
+                <button onClick={onClose} style={{ background: tokens.dark, color: tokens.cream, border: "none", borderRadius: 50, padding: "12px 32px", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>
+                  Done
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // ─── LANDING PAGE ──────────────────────────────────────────────────────────────
+    function App() {
+      const [showDashboard, setShowDashboard] = useState(false);
+      const [showBooking, setShowBooking] = useState(false);
+      const [activePage, setActivePage] = useState("home"); // home | features | demo | pricing
+      const [heroTyping, setHeroTyping] = useState(false);
+      const [heroMsgs, setHeroMsgs] = useState([{ role: "customer", msg: "Hi! Do you have roses for today?" }]);
+      const chatRef = useRef(null);
+      const [demoInput, setDemoInput] = useState("");
+      const [demoMsgs, setDemoMsgs] = useState([
+        { role: "ai", msg: "Hi! 👋 Welcome to Bloom & Petal. I'm your AI assistant. Ask me anything about flowers, pricing, or delivery!" }
+      ]);
+
+      useEffect(() => {
+        const seq = [
+          { delay: 1200, fn: () => setHeroTyping(true) },
+          { delay: 3000, fn: () => { setHeroTyping(false); setHeroMsgs(m => [...m, { role: "ai", msg: "Hi! Yes, we have beautiful fresh roses 🌹\n• Classic Red Dozen — $45\n• Long Stem Premium — $75\n• Romantic Bouquet — $90\n\nWhich would you like?" }]); } },
+          { delay: 5200, fn: () => setHeroMsgs(m => [...m, { role: "customer", msg: "I'll take the Romantic Bouquet! Can you deliver today?" }]) },
+          { delay: 5400, fn: () => setHeroTyping(true) },
+          { delay: 7000, fn: () => { setHeroTyping(false); setHeroMsgs(m => [...m, { role: "ai", msg: "Perfect! 💐 Delivering by 5PM today.\n✅ Romantic Bouquet — $90\n🚚 Same-day delivery confirmed!" }]); } },
+        ];
+        const timers = seq.map(s => setTimeout(s.fn, s.delay));
+        return () => timers.forEach(clearTimeout);
+      }, []);
+
+      useEffect(() => {
+        if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
+      }, [heroMsgs, heroTyping]);
+
+      // Scroll to top on every page change so sub-pages always start at the top
+      useEffect(() => {
+        window.scrollTo(0, 0);
+      }, [activePage]);
+
+      const aiReply = (msg) => {
+        const m = msg.toLowerCase();
+        if (m.includes("rose")) return "🌹 Fresh roses available today!\n• Classic Red Dozen — $45\n• Long Stem Premium — $75\n• Romantic Bouquet — $90\n\nWould you like to order?";
+        if (m.includes("romantic") || m.includes("love") || m.includes("50") || m.includes("budget")) return "💕 Under $50, here are our picks:\n🌹 Classic Rose Dozen — $45\n🌸 Pastel Love Mix — $48\n💐 Sweet Surprise — $49\n\nShall I add a free card?";
+        if (m.includes("deliver") || m.includes("today") || m.includes("same")) return "🚚 Yes! Same-day delivery until 6PM.\n\n• Delivery fee: $8\n• Free on orders over $80\n• ETA: 2–4 hours\n\nWhat would you like to order?";
+        if (m.includes("birthday")) return "🎂 Birthday picks:\n🌻 Sunshine Bouquet — $55\n🌸 Pastel Dreams — $65\n🌺 Grand Statement — $95\n\nShall I add a birthday balloon? (+$8)";
+        if (m.includes("price") || m.includes("cost") || m.includes("how much")) return "💐 Price ranges:\n• Starter Bouquets — from $35\n• Classic Collections — from $50\n• Premium Arrangements — from $80\n\nWhat's your budget?";
+        return "🌸 Thanks for reaching out! I'm here 24/7 to help with orders, pricing, and delivery. What can I find for you today?";
+      };
+
+      const sendDemo = () => {
+        const msg = demoInput.trim();
+        if (!msg) return;
+        setDemoInput("");
+        setDemoMsgs(m => [...m, { role: "customer", msg }]);
+        setTimeout(() => setDemoMsgs(m => [...m, { role: "ai", msg: aiReply(msg) }]), 900);
+      };
+
+      if (showDashboard) return <DashboardApp onClose={() => setShowDashboard(false)} />;
+
+      const S = {
+        body: { fontFamily: "'DM Sans', sans-serif", background: tokens.cream, color: tokens.dark, minHeight: "100vh" },
+        nav: { position: "sticky", top: 0, zIndex: 100, background: "rgba(250,247,242,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid rgba(244,167,185,0.2)`, padding: "0 6%", height: 68, display: "flex", alignItems: "center", justifyContent: "space-between" },
+        navLogo: { fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: tokens.dark },
+        section: { padding: "80px 6%", maxWidth: 1280, margin: "0 auto" },
+      };
+
+      // ── SMOOTH SCROLL HELPER ──
+      const scrollToSection = (id) => {
+        if (activePage !== "home") {
+          // Leave a subpage first, then scroll once the home page has re-rendered
+          setActivePage("home");
+          if (id !== "home") {
+            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80);
+          } else {
+            setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 80);
+          }
+        } else {
+          if (id === "home") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      };
+
+      // ── NAV SHARED ──
+      const Nav = () => (
+        <nav style={S.nav}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => scrollToSection("home")}>
+            <div style={{ width: 34, height: 34, borderRadius: 9, background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🌸</div>
+            <span style={S.navLogo}>FlowerFlow<span style={{ color: tokens.rose }}> AI</span></span>
+          </div>
+          <div style={{ display: "flex", gap: 28 }}>
+            {[["Features","features"],["Demo","demo"],["Pricing","pricing"]].map(([label, id]) => (
+              <button key={id} onClick={() => scrollToSection(id)}
+                style={{ fontSize: 14, color: tokens.muted, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 400, borderBottom: "2px solid transparent", paddingBottom: 2, transition: "all 0.2s" }}
+                onMouseEnter={e => e.currentTarget.style.color = tokens.rose}
+                onMouseLeave={e => e.currentTarget.style.color = tokens.muted}>
+                {label}
+              </button>
+            ))}
+            <button onClick={() => { setActivePage("about"); window.scrollTo(0, 0); }}
+              style={{ fontSize: 14, color: activePage === "about" ? tokens.rose : tokens.muted, background: "none", border: "none", borderBottom: activePage === "about" ? `2px solid ${tokens.rose}` : "2px solid transparent", paddingBottom: 2, cursor: "pointer", fontFamily: "inherit", fontWeight: activePage === "about" ? 500 : 400, transition: "all 0.2s" }}
+              onMouseEnter={e => e.currentTarget.style.color = tokens.rose}
+              onMouseLeave={e => { if (activePage !== "about") e.currentTarget.style.color = tokens.muted; }}>
+              About Us
+            </button>
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <button onClick={() => setShowDashboard(true)} style={{ fontSize: 13, background: tokens.beige, border: `1px solid ${tokens.beigeMid}`, borderRadius: 24, padding: "8px 18px", cursor: "pointer", color: tokens.darkSoft, fontFamily: "inherit", transition: "all 0.2s" }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = tokens.rose; e.currentTarget.style.color = tokens.rose; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = tokens.beigeMid; e.currentTarget.style.color = tokens.darkSoft; }}>
+              📊 Dashboard
+            </button>
+            <button onClick={() => setShowBooking(true)} style={{ fontSize: 13, background: tokens.dark, color: tokens.cream, border: "none", borderRadius: 24, padding: "9px 22px", cursor: "pointer", fontFamily: "inherit", fontWeight: 500, transition: "all 0.2s" }}
+              onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(26,20,16,0.2)"; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+              Book a Demo →
+            </button>
+          </div>
+        </nav>
+      );
+
+      // ── PAGE: FEATURES ──
+      if (activePage === "features") return (
+        <div style={S.body}>
+          <style>{`*{box-sizing:border-box;margin:0;padding:0;} @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}`}</style>
+          <Nav />
+          <div style={{ padding: "70px 6%", maxWidth: 1200, margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: 70, animation: "fadeUp 0.6s ease both" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Features —</div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px,4vw,58px)", fontWeight: 500, lineHeight: 1.12, marginBottom: 18 }}>Everything Your <em style={{ color: tokens.rose }}>Florist Business</em> Needs</h1>
+              <p style={{ fontSize: 16, color: tokens.muted, maxWidth: 560, margin: "0 auto", lineHeight: 1.75 }}>FlowerFlow AI plugs into WhatsApp and Instagram to handle orders, queries, and deliveries — automatically, 24/7.</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24, marginBottom: 60 }}>
+              {[
+                { icon: "💬", title: "Instant WhatsApp Replies", desc: "AI responds to every message in under 2 seconds, 24/7, in your brand's voice. No more missed orders at midnight.", stat: "< 2s response time" },
+                { icon: "🛒", title: "Automatic Order Taking", desc: "Customers browse, select, and place orders entirely within WhatsApp. Zero friction from first message to confirmation.", stat: "3× more orders converted" },
+                { icon: "🚚", title: "Delivery Confirmations", desc: "Automatic status updates from order placed to doorstep delivery keep customers happy and reduce support tickets.", stat: "92% fewer support tickets" },
+                { icon: "💐", title: "Smart Recommendations", desc: "AI understands occasion, budget, and preferences to suggest the perfect bouquet and upsell extras like cards and balloons.", stat: "+$14 avg order value" },
+                { icon: "🤝", title: "Human Handoff", desc: "Complex situations — weddings, bulk orders, complaints — escalate seamlessly to your team with full conversation context.", stat: "6% escalation rate" },
+                { icon: "📊", title: "Sales Analytics", desc: "Real-time dashboard with revenue, top products, peak hours, and AI performance metrics. Know your business at a glance.", stat: "Live dashboard" },
+                { icon: "⭐", title: "24/7 Support", desc: "No holidays, no sick days. FlowerFlow AI is always on, always polite, always on-brand. Your shop never sleeps.", stat: "100% uptime SLA" },
+                { icon: "💌", title: "Post-Sale Follow-Ups", desc: "Automated thank-you messages, feedback requests, and loyalty discounts sent after every delivery to drive repeat business.", stat: "28% return customer rate" },
+                { icon: "📸", title: "Instagram DM Integration", desc: "Capture leads from Instagram stories and posts directly into your order flow. No customer left behind.", stat: "2 channels covered" },
+              ].map(f => (
+                <div key={f.title} style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 20, padding: "28px", transition: "all 0.3s", cursor: "default" }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 36px rgba(26,20,16,0.1)"; e.currentTarget.style.borderColor = tokens.roseMid; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; e.currentTarget.style.borderColor = tokens.beigeMid; }}>
+                  <div style={{ width: 50, height: 50, background: tokens.sagePale, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, marginBottom: 18 }}>{f.icon}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: tokens.dark, marginBottom: 10 }}>{f.title}</div>
+                  <div style={{ fontSize: 13.5, color: tokens.muted, lineHeight: 1.7, marginBottom: 16 }}>{f.desc}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: tokens.rose, background: tokens.rosePale, display: "inline-block", padding: "4px 12px", borderRadius: 20 }}>{f.stat}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: tokens.dark, borderRadius: 24, padding: "48px 48px", textAlign: "center" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>Integrations</div>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 500, color: tokens.cream, marginBottom: 32 }}>Works With Your Existing Tools</h2>
+              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 16 }}>
+                {[["💬","WhatsApp Business"],["📸","Instagram DMs"],["📦","Shopify"],["🗓️","Google Calendar"],["💳","Stripe"],["📍","Google Maps"]].map(([icon, name]) => (
+                  <div key={name} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: "14px 22px", display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 20 }}>{icon}</span>
+                    <span style={{ fontSize: 13, color: "rgba(250,247,242,0.75)", fontWeight: 500 }}>{name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      // ── PAGE: DEMO ──
+      if (activePage === "demo") return (
+        <div style={S.body}>
+          <style>{`*{box-sizing:border-box;margin:0;padding:0;} @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}} @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}`}</style>
+          <Nav />
+          <div style={{ padding: "60px 6%", maxWidth: 1100, margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: 52, animation: "fadeUp 0.6s ease both" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Live Demo —</div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px,4vw,58px)", fontWeight: 500, lineHeight: 1.12, marginBottom: 18 }}>Try the AI <em style={{ color: tokens.rose }}>Right Now</em></h1>
+              <p style={{ fontSize: 16, color: tokens.muted, maxWidth: 520, margin: "0 auto", lineHeight: 1.75 }}>This is exactly what your customers experience on WhatsApp. Type a message and see FlowerFlow AI respond in real time.</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 50, alignItems: "start" }}>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: tokens.dark, marginBottom: 16 }}>💡 Try asking about:</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 36 }}>
+                  {[
+                    ["🌹", "Roses for today?", "Roses for today?"],
+                    ["💕", "Something romantic under $50", "Something romantic under $50"],
+                    ["🚚", "Can you deliver today?", "Can you deliver today?"],
+                    ["🎂", "Birthday flowers please!", "Birthday flowers please!"],
+                    ["💍", "Wedding arrangements", "Wedding arrangements"],
+                    ["💰", "How much are orchids?", "How much are orchids?"],
+                  ].map(([icon, label, msg]) => (
+                    <button key={label} onClick={() => setDemoInput(msg)}
+                      style={{ display: "flex", alignItems: "center", gap: 12, background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 12, padding: "12px 16px", cursor: "pointer", fontFamily: "inherit", fontSize: 13, color: tokens.darkSoft, textAlign: "left", transition: "all 0.15s" }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = tokens.rose; e.currentTarget.style.background = tokens.rosePale; e.currentTarget.style.color = tokens.rose; }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = tokens.beigeMid; e.currentTarget.style.background = tokens.white; e.currentTarget.style.color = tokens.darkSoft; }}>
+                      <span style={{ fontSize: 20 }}>{icon}</span> {label} <span style={{ marginLeft: "auto", color: tokens.light, fontSize: 12 }}>→</span>
+                    </button>
+                  ))}
+                </div>
+                <div style={{ background: tokens.sagePale, border: `1px solid rgba(138,173,140,0.3)`, borderRadius: 14, padding: "18px 20px" }}>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: tokens.sageDark, marginBottom: 8 }}>🤖 About this AI</div>
+                  <div style={{ fontSize: 12.5, color: tokens.darkSoft, lineHeight: 1.7 }}>This demo uses a simplified rule-based AI. The real FlowerFlow AI connects to Claude and your product catalog to give personalized, context-aware responses.</div>
+                </div>
+              </div>
+              <div style={{ background: tokens.white, borderRadius: 24, overflow: "hidden", boxShadow: "0 24px 80px rgba(26,20,16,0.14)", border: `1px solid ${tokens.beigeMid}` }}>
+                <div style={{ background: "#075e54", padding: "16px 20px", display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 42, height: 42, borderRadius: "50%", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.sage})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🌸</div>
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: "#fff" }}>Bloom & Petal Florals</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", display: "flex", alignItems: "center", gap: 5 }}>
+                      <span style={{ width: 6, height: 6, background: "#4caf50", borderRadius: "50%", animation: "pulse 2s infinite", display: "inline-block" }} />
+                      FlowerFlow AI · Always Online
+                    </div>
+                  </div>
+                </div>
+                <div style={{ height: 420, overflowY: "auto", padding: "20px 18px", background: "#e5ddd5", display: "flex", flexDirection: "column", gap: 10 }}>
+                  {demoMsgs.map((m, i) => (
+                    <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: m.role === "customer" ? "flex-end" : "flex-start", maxWidth: "82%", alignSelf: m.role === "customer" ? "flex-end" : "flex-start" }}>
+                      {m.role === "ai" && <div style={{ fontSize: 10, color: "#5b8560", marginBottom: 3, fontWeight: 500 }}>🤖 FlowerFlow AI</div>}
+                      <div style={{ background: m.role === "customer" ? "#dcf8c6" : "#fff", borderRadius: 14, borderBottomRightRadius: m.role === "customer" ? 3 : 14, borderBottomLeftRadius: m.role === "ai" ? 3 : 14, padding: "10px 14px", fontSize: 13.5, lineHeight: 1.6, color: "#333", whiteSpace: "pre-line", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }}>{m.msg}</div>
+                      <div style={{ fontSize: 10, color: "#999", marginTop: 3 }}>{m.role === "ai" ? "FlowerFlow AI" : "You"}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: "12px 14px", background: "#f0f0f0", borderTop: "1px solid #ddd", display: "flex", gap: 10, alignItems: "center" }}>
+                  <input value={demoInput} onChange={e => setDemoInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendDemo()} placeholder="Type a message..." style={{ flex: 1, background: "#fff", border: "none", borderRadius: 24, padding: "11px 16px", fontSize: 13.5, fontFamily: "inherit", color: "#333", outline: "none" }} />
+                  <button onClick={sendDemo} aria-label="Send message" style={{ width: 42, height: 42, background: "#25d366", border: "none", borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>↑</button>
+                </div>
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 20, marginTop: 60 }}>
+              {[["1.4s","Average AI reply time"],["94%","Messages handled by AI"],["24/7","Always available"],["200+","Florists using FlowerFlow"]].map(([v,l]) => (
+                <div key={l} style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 16, padding: "22px 20px", textAlign: "center" }}>
+                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 600, color: tokens.dark, marginBottom: 6 }}>{v}</div>
+                  <div style={{ fontSize: 13, color: tokens.muted }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+
+      // ── PAGE: PRICING ──
+      if (activePage === "pricing") return (
+        <div style={S.body}>
+          <style>{`*{box-sizing:border-box;margin:0;padding:0;} @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}`}</style>
+          <Nav />
+          <div style={{ padding: "70px 6%", maxWidth: 1100, margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: 64, animation: "fadeUp 0.6s ease both" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Pricing —</div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px,4vw,58px)", fontWeight: 500, lineHeight: 1.12, marginBottom: 18 }}>Simple, <em style={{ color: tokens.rose }}>Honest</em> Pricing</h1>
+              <p style={{ fontSize: 16, color: tokens.muted, maxWidth: 500, margin: "0 auto", lineHeight: 1.75 }}>No setup fees. No long-term contracts. Cancel anytime. Start free for 14 days.</p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, maxWidth: 980, margin: "0 auto 60px", alignItems: "start" }}>
+              {[
+                { plan: "Starter", price: "$49", per: "/mo", desc: "For small shops starting with AI automation.", features: ["500 AI conversations/mo", "WhatsApp integration", "Basic product catalog", "Order management", "Email support", "14-day free trial"], featured: false },
+                { plan: "Professional", price: "$129", per: "/mo", desc: "Everything a growing florist needs to scale fast.", features: ["Unlimited conversations", "WhatsApp + Instagram DMs", "Smart upsell recommendations", "Delivery zone management", "Full analytics dashboard", "Human handoff workflows", "Priority support", "14-day free trial"], featured: true },
+                { plan: "Enterprise", price: "Custom", per: "", desc: "For multi-location chains and high-volume operations.", features: ["Everything in Professional", "Multiple shop locations", "Custom AI voice & personality", "CRM & POS integration", "Dedicated account manager", "99.9% SLA guarantee", "Custom onboarding"], featured: false },
+              ].map(p => (
+                <div key={p.plan} style={{ background: p.featured ? tokens.dark : tokens.white, border: `2px solid ${p.featured ? tokens.rose : tokens.beigeMid}`, borderRadius: 24, padding: "38px 32px", position: "relative", transform: p.featured ? "translateY(-12px)" : "none", boxShadow: p.featured ? `0 24px 70px rgba(26,20,16,0.22), 0 0 0 1px ${tokens.rose}22` : "none", transition: "all 0.3s" }}
+                  onMouseEnter={e => { if (!p.featured) { e.currentTarget.style.transform = "translateY(-5px)"; e.currentTarget.style.boxShadow = "0 10px 32px rgba(26,20,16,0.1)"; e.currentTarget.style.borderColor = tokens.roseMid; } }}
+                  onMouseLeave={e => { if (!p.featured) { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; e.currentTarget.style.borderColor = tokens.beigeMid; } }}>
+                  {p.featured && <div style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", fontSize: 11, fontWeight: 600, padding: "5px 18px", borderRadius: 20, whiteSpace: "nowrap" }}>⭐ Most Popular</div>}
+                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 2, color: p.featured ? "rgba(250,247,242,0.5)" : tokens.muted, marginBottom: 10 }}>{p.plan}</div>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 4 }}>
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: p.price === "Custom" ? 40 : 54, fontWeight: 500, color: p.featured ? tokens.cream : tokens.dark, lineHeight: 1 }}>{p.price}</div>
+                    {p.per && <div style={{ fontSize: 14, color: p.featured ? "rgba(250,247,242,0.4)" : tokens.muted }}>{p.per}</div>}
+                  </div>
+                  <p style={{ fontSize: 13, color: p.featured ? "rgba(250,247,242,0.55)" : tokens.muted, lineHeight: 1.65, marginBottom: 26 }}>{p.desc}</p>
+                  <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 12, marginBottom: 30 }}>
+                    {p.features.map(f => (
+                      <li key={f} style={{ display: "flex", gap: 10, fontSize: 13.5, color: p.featured ? "rgba(250,247,242,0.8)" : tokens.darkSoft, alignItems: "flex-start" }}>
+                        <div style={{ width: 18, height: 18, borderRadius: "50%", background: p.featured ? "rgba(138,173,140,0.2)" : tokens.sagePale, color: p.featured ? tokens.sage : tokens.sageDark, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, flexShrink: 0, marginTop: 2 }}>✓</div>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <button onClick={() => setShowDashboard(true)} style={{ width: "100%", padding: "13px", borderRadius: 50, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", border: "none", background: p.featured ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : tokens.beige, color: p.featured ? "#fff" : tokens.dark, transition: "all 0.2s" }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = p.featured ? `0 8px 24px rgba(224,122,153,0.4)` : "0 4px 14px rgba(26,20,16,0.1)"; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+                    {p.plan === "Enterprise" ? "Contact Sales →" : "Start Free Trial →"}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div style={{ maxWidth: 720, margin: "0 auto" }}>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 500, textAlign: "center", marginBottom: 36 }}>Frequently Asked Questions</h2>
+              {[
+                ["Do I need a WhatsApp Business account?", "Yes, you'll need a WhatsApp Business API account. We help you set it up during onboarding — it takes about 30 minutes."],
+                ["Can I try it before paying?", "Absolutely. Every plan includes a 14-day free trial with full access. No credit card required to start."],
+                ["What happens if the AI can't answer?", "The conversation is instantly escalated to your team with full context. You can also set custom escalation rules in the dashboard."],
+                ["Can I customize the AI's tone and name?", "Yes, on Professional and Enterprise plans you can set a custom AI name, personality tone, and even upload your full product catalog."],
+                ["Is my customer data secure?", "All data is encrypted in transit and at rest. We're GDPR-compliant and never share your data with third parties."],
+              ].map(([q, a], i) => (
+                <FaqItem key={i} q={q} a={a} />
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+
+      // ── PAGE: ABOUT US ──────────────────────────────────────────────────────────
+      if (activePage === "about") return (
+        <div style={{ fontFamily: "'DM Sans', sans-serif", background: tokens.cream, color: tokens.dark, minHeight: "100vh" }}>
+          <style>{`*{box-sizing:border-box;margin:0;padding:0;} @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}`}</style>
+          <Nav />
+
+          {/* ── HERO ── */}
+          <div style={{ background: tokens.dark, padding: "80px 6% 96px", textAlign: "center", animation: "fadeUp 0.55s ease both" }}>
+            <div style={{ maxWidth: 700, margin: "0 auto" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 3, color: tokens.rose, marginBottom: 18, fontWeight: 600 }}>— About Us —</div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(42px,5vw,68px)", fontWeight: 500, color: tokens.cream, lineHeight: 1.1, marginBottom: 22 }}>
+                The Team Behind <br /><em style={{ color: tokens.rose, fontStyle: "italic" }}>FlowerFlow AI</em>
+              </h1>
+              <p style={{ fontSize: 17, color: "rgba(250,247,242,0.6)", lineHeight: 1.8, maxWidth: 520, margin: "0 auto" }}>
+                Two developers. One mission. Helping florists never miss another sale.
+              </p>
+            </div>
+          </div>
+
+          {/* ── WHO WE ARE ── */}
+          <div style={{ padding: "80px 6%", maxWidth: 1160, margin: "0 auto" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
+              <div style={{ animation: "fadeUp 0.65s ease 0.1s both" }}>
+                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14, fontWeight: 600 }}>— Who We Are —</div>
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(30px,3vw,46px)", fontWeight: 500, lineHeight: 1.15, marginBottom: 22 }}>
+                  Welcome to <em style={{ color: tokens.rose, fontStyle: "italic" }}>AK Enterprises</em>
+                </h2>
+                <p style={{ fontSize: 15, color: tokens.darkSoft, lineHeight: 1.85, marginBottom: 18 }}>
+                  Where cutting-edge technology meets everyday business solutions. Founded by developers <strong>Alejandro Cortes</strong> and <strong>Kristopher Isaba</strong>, AK Enterprises is the driving force, creativity, and engineering backbone behind every aspect of this project.
+                </p>
+                <p style={{ fontSize: 15, color: tokens.darkSoft, lineHeight: 1.85 }}>
+                  Our mission is simple: to build intelligent, seamless, and highly efficient digital tools that solve real-world problems. We handle everything from the underlying architecture to the user experience, ensuring that our products are not just powerful, but incredibly easy for businesses to adopt.
+                </p>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 20, animation: "fadeUp 0.65s ease 0.2s both" }}>
+                {[
+                  { initials: "AC", photo: "images/alejandro.jpg.png", name: "Alejandro Cortes", role: "Co-Founder & Software Engineer", accent: tokens.rose, grad: [tokens.rose, tokens.roseDark] },
+                  { initials: "KI", photo: "images/kristopher.jpg.jpeg", name: "Kristopher Isaba", role: "Co-Founder & Software Engineer", accent: tokens.sageDark, grad: [tokens.sage, tokens.sageDark] },
+                ].map(f => (
+                  <div key={f.name}
+                    style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 22, padding: "28px 30px", display: "flex", alignItems: "center", gap: 22, boxShadow: "0 4px 20px rgba(26,20,16,0.05)", transition: "all 0.3s", cursor: "default" }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 14px 40px rgba(26,20,16,0.11)"; e.currentTarget.style.borderColor = f.accent + "55"; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 20px rgba(26,20,16,0.05)"; e.currentTarget.style.borderColor = tokens.beigeMid; }}>
+                    {f.photo
+                      ? <img src={f.photo} alt={f.name} style={{ width: 68, height: 68, borderRadius: "50%", objectFit: "cover", flexShrink: 0, boxShadow: `0 6px 18px ${f.accent}40`, border: `2px solid ${f.accent}33` }} />
+                      : <div style={{ width: 68, height: 68, borderRadius: "50%", background: `linear-gradient(135deg, ${f.grad[0]}, ${f.grad[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700, color: "#fff", flexShrink: 0, letterSpacing: 1, boxShadow: `0 6px 18px ${f.accent}40` }}>{f.initials}</div>
+                    }
+                    <div>
+                      <div style={{ fontSize: 17, fontWeight: 600, color: tokens.dark, marginBottom: 5 }}>{f.name}</div>
+                      <div style={{ fontSize: 13, color: tokens.muted }}>{f.role}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ── OUR PROJECT: FLOWERFLOW AI ── */}
+          <div style={{ background: tokens.beige, padding: "80px 6%" }}>
+            <div style={{ maxWidth: 1160, margin: "0 auto" }}>
+              <div style={{ textAlign: "center", marginBottom: 58, animation: "fadeUp 0.6s ease both" }}>
+                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14, fontWeight: 600 }}>— Our Flagship Product —</div>
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(32px,3.5vw,52px)", fontWeight: 500, lineHeight: 1.15, marginBottom: 18 }}>
+                  Our Project: <em style={{ color: tokens.rose, fontStyle: "italic" }}>FlowerFlow AI</em>
+                </h2>
+                <p style={{ fontSize: 16, color: tokens.muted, maxWidth: 640, margin: "0 auto", lineHeight: 1.8 }}>
+                  Born out of a clear realization: modern florists are incredibly busy, and missing a single WhatsApp message often means missing a sale. We engineered FlowerFlow AI to be the ultimate 24/7 virtual sales assistant for the floral industry.
+                </p>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+                {[
+                  { icon: "🤖", title: "24/7 Virtual Sales Assistant", desc: "A fully automated, AI-powered WhatsApp solution designed to instantly turn inquiries into confirmed orders — day or night, no staff needed." },
+                  { icon: "⚡", title: "Under Two Seconds", desc: "FlowerFlow AI handles customer service, offers smart arrangements by budget or occasion, and secures delivery details faster than any human team could." },
+                  { icon: "📊", title: "Live Analytics Dashboard", desc: "From interactive dashboards to precise CRM integrations, every feature is crafted to help you scale, grow revenue, and delight every customer." },
+                  { icon: "🌸", title: "Always Open for Business", desc: "Your shop never sleeps. FlowerFlow AI ensures no inquiry, no sale, and no customer goes unanswered — even when you're away from the cutting table." },
+                ].map(card => (
+                  <div key={card.title}
+                    style={{ background: tokens.white, borderRadius: 20, padding: "34px 30px", border: `1px solid ${tokens.beigeMid}`, transition: "all 0.3s" }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 14px 40px rgba(26,20,16,0.09)"; e.currentTarget.style.borderColor = tokens.roseMid; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; e.currentTarget.style.borderColor = tokens.beigeMid; }}>
+                    <div style={{ fontSize: 38, marginBottom: 18 }}>{card.icon}</div>
+                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 500, color: tokens.dark, marginBottom: 10 }}>{card.title}</h3>
+                    <p style={{ fontSize: 14, color: tokens.muted, lineHeight: 1.8 }}>{card.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ── WHY WE BUILT IT ── */}
+          <div style={{ padding: "80px 6%", maxWidth: 1160, margin: "0 auto" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: 80, alignItems: "center" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 18, animation: "fadeUp 0.65s ease both" }}>
+                {[
+                  { val: "94%", label: "Auto-reply rate — conversations handled without staff" },
+                  { val: "3×", label: "Order conversion — more sales vs. manual replies" },
+                  { val: "< 2s", label: "Response time — instant replies around the clock" },
+                  { val: "24/7", label: "Always available — even on holidays and weekends" },
+                ].map(stat => (
+                  <div key={stat.label} style={{ display: "flex", alignItems: "center", gap: 22, background: tokens.rosePale, border: `1px solid ${tokens.roseMid}`, borderRadius: 16, padding: "18px 24px", transition: "all 0.2s" }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = "translateX(4px)"; e.currentTarget.style.background = "#fce8ee"; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.background = tokens.rosePale; }}>
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 40, fontWeight: 500, color: tokens.rose, minWidth: 84, lineHeight: 1 }}>{stat.val}</div>
+                    <div style={{ fontSize: 13.5, color: tokens.darkSoft, lineHeight: 1.5 }}>{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ animation: "fadeUp 0.65s ease 0.15s both" }}>
+                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14, fontWeight: 600 }}>— Why We Built It —</div>
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(28px,3vw,44px)", fontWeight: 500, lineHeight: 1.2, marginBottom: 22 }}>
+                  Local businesses shouldn't have to choose between <em style={{ color: tokens.rose, fontStyle: "italic" }}>their craft</em> and their phone
+                </h2>
+                <p style={{ fontSize: 15, color: tokens.darkSoft, lineHeight: 1.85, marginBottom: 18 }}>
+                  We believe that local businesses and modern florists shouldn't have to choose between managing their craft and managing their phones. With FlowerFlow AI, we've created a system that boasts a 94% auto-reply rate, triples order conversion, and seamlessly hands over complex conversations to humans when needed.
+                </p>
+                <p style={{ fontSize: 15, color: tokens.darkSoft, lineHeight: 1.85 }}>
+                  From the live interactive dashboards to the precise CRM integrations, every single line of code has been crafted by the two of us to help you scale your business, increase your revenue, and delight your customers with instant, on-brand support.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* ── CLOSING QUOTE / CTA ── */}
+          <div style={{ background: `linear-gradient(135deg, ${tokens.dark} 0%, ${tokens.darkMid} 100%)`, padding: "80px 6%", textAlign: "center" }}>
+            <div style={{ maxWidth: 660, margin: "0 auto", animation: "fadeUp 0.6s ease both" }}>
+              <div style={{ fontSize: 52, marginBottom: 26 }}>🌸</div>
+              <blockquote style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(20px,2.5vw,30px)", fontWeight: 400, fontStyle: "italic", color: tokens.cream, lineHeight: 1.6, marginBottom: 20 }}>
+                "Thank you for trusting AK Enterprises. Let us handle the orders so you can focus on the blooms."
+              </blockquote>
+              <div style={{ fontSize: 12, color: "rgba(250,247,242,0.4)", letterSpacing: 2, textTransform: "uppercase", marginBottom: 40 }}>— Alejandro Cortes &amp; Kristopher Isaba</div>
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                <button onClick={() => setShowBooking(true)}
+                  style={{ background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", border: "none", borderRadius: 50, padding: "13px 30px", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 10px 30px rgba(224,122,153,0.45)`; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+                  Book a Demo →
+                </button>
+                <button onClick={() => scrollToSection("home")}
+                  style={{ background: "transparent", color: tokens.cream, border: "1px solid rgba(250,247,242,0.2)", borderRadius: 50, padding: "12px 28px", fontSize: 14, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = tokens.rose; e.currentTarget.style.color = tokens.rose; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(250,247,242,0.2)"; e.currentTarget.style.color = tokens.cream; }}>
+                  ← Back to Home
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ── FOOTER ── */}
+          <div style={{ background: tokens.dark, padding: "50px 6% 32px" }}>
+            <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 40, paddingBottom: 40, borderBottom: `1px solid rgba(255,255,255,0.07)` }}>
+              <div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: tokens.cream, marginBottom: 10 }}>FlowerFlow<span style={{ color: tokens.rose }}> AI</span></div>
+                <div style={{ fontSize: 13, color: "rgba(250,247,242,0.45)", lineHeight: 1.7, maxWidth: 250 }}>AI-powered WhatsApp automation and sales assistant for modern florist businesses.</div>
+              </div>
+              {[
+                ["Product", ["Features", "Pricing", "Dashboard"]],
+                ["Company", ["About Us", "Contact"]],
+                ["Legal", ["Privacy", "Terms", "GDPR"]],
+              ].map(([title, links]) => (
+                <div key={title}>
+                  <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 2, color: "rgba(250,247,242,0.7)", fontWeight: 600, marginBottom: 14 }}>{title}</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {links.map(l => {
+                      const footerAction = {
+                        "Features": () => scrollToSection("features"),
+                        "Pricing": () => scrollToSection("pricing"),
+                        "Dashboard": () => setShowDashboard(true),
+                        "About Us": () => {},
+                      }[l];
+                      return (
+                        <span key={l} onClick={footerAction}
+                          style={{ fontSize: 13, color: l === "About Us" ? tokens.rose : "rgba(250,247,242,0.45)", cursor: footerAction ? "pointer" : "default", transition: "color 0.2s" }}
+                          onMouseEnter={e => { if (footerAction && l !== "About Us") e.target.style.color = tokens.rose; }}
+                          onMouseLeave={e => { if (l !== "About Us") e.target.style.color = "rgba(250,247,242,0.45)"; }}>
+                          {l}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ maxWidth: 1200, margin: "28px auto 0", display: "flex", justifyContent: "space-between", fontSize: 12, color: "rgba(250,247,242,0.35)", flexWrap: "wrap", gap: 12 }}>
+              <div>© {new Date().getFullYear()} AK Enterprises · FlowerFlow AI. All rights reserved.</div>
+              <div>Made with 🌸 for florists everywhere</div>
+            </div>
+          </div>
+        </div>
+      );
+
+      return (
+        <div style={S.body}>
+          <style>{`
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: ${tokens.beigeMid}; border-radius: 3px; }
+            #features, #demo, #pricing { scroll-margin-top: 84px; }
+            @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+            @keyframes floatSlow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+            @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+            @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+          `}</style>
+
+          <Nav />
+
+          {/* HERO */}
+          <div style={{ ...S.section, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center", minHeight: "85vh" }}>
+            <div style={{ animation: "fadeUp 0.8s ease both" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: tokens.rosePale, border: `1px solid rgba(244,167,185,0.4)`, borderRadius: 50, padding: "5px 16px 5px 10px", fontSize: 12, color: tokens.rose, fontWeight: 500, marginBottom: 24 }}>
+                <span style={{ width: 6, height: 6, background: tokens.rose, borderRadius: "50%", animation: "pulse 2s infinite", display: "inline-block" }} />
+                AI-Powered · WhatsApp Automation · 24/7 Active
+              </div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(42px,4.5vw,66px)", fontWeight: 500, lineHeight: 1.1, letterSpacing: -1, marginBottom: 24 }}>
+                Turn WhatsApp Messages Into <em style={{ fontStyle: "italic", color: tokens.rose }}>Flower Sales</em> Automatically
+              </h1>
+              <p style={{ fontSize: 17, color: tokens.muted, lineHeight: 1.75, maxWidth: 480, marginBottom: 40, fontWeight: 300 }}>
+                AI-powered customer service and sales automation for modern florists. Never miss an order again.
+              </p>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 52 }}>
+                <button onClick={() => setShowBooking(true)} style={{ background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", border: "none", borderRadius: 50, padding: "14px 32px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8, transition: "all 0.25s" }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 10px 30px rgba(224,122,153,0.4)`; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+                  🌸 Book a Demo
+                </button>
+                <button onClick={() => setShowDashboard(true)} style={{ background: "transparent", color: tokens.dark, border: `1.5px solid ${tokens.beigeMid}`, borderRadius: 50, padding: "13px 30px", fontSize: 15, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8, transition: "all 0.25s" }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = tokens.dark; e.currentTarget.style.background = tokens.dark; e.currentTarget.style.color = tokens.cream; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = tokens.beigeMid; e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = tokens.dark; }}>
+                  📊 Dashboard Preview
+                </button>
+              </div>
+              <div style={{ display: "flex", gap: 40 }}>
+                {[["94%", "Messages auto-replied"], ["3x", "More orders converted"], ["24/7", "Customer support"]].map(([n, l]) => (
+                  <div key={l}>
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 600, color: tokens.dark }}>{n}</div>
+                    <div style={{ fontSize: 12, color: tokens.muted, marginTop: 4 }}>{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Hero phone */}
+            <div id="hero-phone-col" style={{ position: "relative", height: 540, animation: "fadeUp 0.8s 0.2s ease both" }}>
+              <div className="hero-phone hero-float-anim" style={{ position: "absolute", right: 0, top: 0, width: 255, background: "#1a1a1a", borderRadius: 34, padding: "10px 9px", boxShadow: "0 30px 80px rgba(26,20,16,0.25)", animation: "float 6s ease-in-out infinite" }}>
+                <div style={{ background: "#0a0a0a", borderRadius: 26, overflow: "hidden", height: 490, display: "flex", flexDirection: "column" }}>
+                  <div style={{ background: "#075e54", padding: "12px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 34, height: 34, borderRadius: "50%", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.sage})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>🌺</div>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 500, color: "#fff" }}>Bloom & Petal AI</div>
+                      <div style={{ fontSize: 11, color: "#4caf50" }}>● Online</div>
+                    </div>
+                  </div>
+                  <div ref={chatRef} style={{ flex: 1, overflowY: "auto", padding: "12px 10px", background: "#0f0f0f", display: "flex", flexDirection: "column", gap: 8 }}>
+                    {heroMsgs.map((m, i) => (
+                      <div key={i} style={{ alignSelf: m.role === "customer" ? "flex-end" : "flex-start", maxWidth: "85%" }}>
+                        <div style={{ background: m.role === "customer" ? "#25d366" : "#2a2a2a", color: m.role === "customer" ? "#fff" : "#e8e8e8", borderRadius: 14, borderBottomRightRadius: m.role === "customer" ? 3 : 14, borderBottomLeftRadius: m.role === "ai" ? 3 : 14, padding: "8px 11px", fontSize: 11.5, lineHeight: 1.55, whiteSpace: "pre-line" }}>{m.msg}</div>
+                      </div>
+                    ))}
+                    {heroTyping && (
+                      <div style={{ alignSelf: "flex-start" }}>
+                        <div style={{ background: "#2a2a2a", borderRadius: 14, borderBottomLeftRadius: 3, padding: "10px 14px", display: "flex", gap: 4 }}>
+                          {[0, 0.2, 0.4].map((d, i) => <div key={i} style={{ width: 6, height: 6, background: "#888", borderRadius: "50%", animation: `pulse 1.4s ${d}s ease-in-out infinite` }} />)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="hero-stats-card hero-float-anim" style={{ position: "absolute", left: 0, bottom: 30, width: 260, background: tokens.white, borderRadius: 18, padding: 20, boxShadow: "0 20px 60px rgba(26,20,16,0.14)", border: `1px solid ${tokens.beigeMid}`, animation: "floatSlow 8s ease-in-out infinite", cursor: "pointer" }} onClick={() => setShowDashboard(true)}>
+                <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 1, color: tokens.muted, marginBottom: 14 }}>Today's Overview — Click to Explore</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  {[["47", "Orders"], ["$2,840", "Revenue"]].map(([v, l]) => (
+                    <div key={l} style={{ background: tokens.beige, borderRadius: 10, padding: "10px 12px" }}>
+                      <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: tokens.dark }}>{v}</div>
+                      <div style={{ fontSize: 10, color: tokens.muted }}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: tokens.muted, display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span>AI Handled</span><span>94%</span>
+                </div>
+                <div style={{ height: 5, background: tokens.beige, borderRadius: 3, overflow: "hidden" }}>
+                  <div style={{ width: "94%", height: "100%", background: `linear-gradient(90deg, ${tokens.rose}, ${tokens.roseDark})`, borderRadius: 3 }} />
+                </div>
+              </div>
+              <div className="hero-reply-badge hero-float-anim" style={{ position: "absolute", right: 55, bottom: 180, background: tokens.sage, color: "#fff", fontSize: 11, fontWeight: 500, padding: "5px 12px", borderRadius: 50, boxShadow: "0 4px 16px rgba(138,173,140,0.4)", animation: "float 5s 1s ease-in-out infinite", whiteSpace: "nowrap" }}>
+                ✨ Replied in 1.2s
+              </div>
+            </div>
+          </div>
+
+          {/* DASHBOARD CTA */}
+          <div style={{ background: tokens.dark, padding: "60px 6%", textAlign: "center" }}>
+            <div style={{ maxWidth: 760, margin: "0 auto" }}>
+              <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 16 }}>— Live Dashboard —</div>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(32px,4vw,52px)", fontWeight: 500, color: tokens.cream, marginBottom: 20, lineHeight: 1.15 }}>
+                See the Full Admin Dashboard <em style={{ fontStyle: "italic", color: tokens.rose }}>in Action</em>
+              </h2>
+              <button onClick={() => setShowDashboard(true)} style={{ background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", border: "none", borderRadius: 50, padding: "16px 40px", fontSize: 16, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all 0.25s", display: "inline-flex", alignItems: "center", gap: 10 }}
+                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 12px 36px rgba(224,122,153,0.45)"; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
+                🗂️ Open Interactive Dashboard →
+              </button>
+            </div>
+          </div>
+
+          {/* FEATURES */}
+          <div id="features" style={{ ...S.section }}>
+            <div style={{ textAlign: "center", marginBottom: 60 }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Features —</div>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px,4vw,54px)", fontWeight: 500, lineHeight: 1.15 }}>Everything Your <em style={{ fontStyle: "italic", color: tokens.rose }}>Florist Business</em> Needs</h2>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20 }}>
+              {[
+                ["💬", "Instant WhatsApp Replies", "AI responds to every message in under 2 seconds, 24/7, in your brand's voice."],
+                ["🛒", "Automatic Order Taking", "Customers browse, select, and order — all within WhatsApp."],
+                ["🚚", "Delivery Confirmations", "Automatic updates from order to doorstep keep customers informed."],
+                ["💐", "Smart Recommendations", "AI understands occasion, budget, and preferences to upsell perfectly."],
+                ["🤝", "Human Handoff", "Complex situations escalate seamlessly with full conversation context."],
+                ["📊", "Sales Analytics", "Real-time insights on orders, revenue, peak hours, and top products."],
+                ["⭐", "24/7 Support", "No holidays, no sick days. Always available, always on-brand."],
+                ["💌", "Customer Follow-Ups", "Automated post-delivery feedback and loyalty offers drive repeat business."],
+              ].map(([icon, title, desc]) => (
+                <div key={title} style={{ background: tokens.white, border: `1px solid ${tokens.beigeMid}`, borderRadius: 18, padding: "26px 26px", transition: "all 0.3s", cursor: "default" }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(26,20,16,0.09)"; e.currentTarget.style.borderColor = tokens.roseMid; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; e.currentTarget.style.borderColor = tokens.beigeMid; }}>
+                  <div style={{ width: 46, height: 46, background: tokens.sagePale, borderRadius: 13, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, marginBottom: 16 }}>{icon}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: tokens.dark, marginBottom: 8 }}>{title}</div>
+                  <div style={{ fontSize: 13.5, color: tokens.muted, lineHeight: 1.65 }}>{desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* DEMO */}
+          <div id="demo" style={{ background: tokens.beige, padding: "80px 6%" }}>
+            <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: 60, alignItems: "start" }}>
+              <div>
+                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Live Chat Demo —</div>
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(32px,3.5vw,48px)", fontWeight: 500, lineHeight: 1.15, marginBottom: 20 }}>Try the AI <em style={{ fontStyle: "italic", color: tokens.rose }}>Right Now</em></h2>
+                <p style={{ fontSize: 15, color: tokens.muted, lineHeight: 1.75, marginBottom: 28 }}>Send a message and watch how FlowerFlow AI responds — exactly as your customers would experience it.</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {["🌹 Roses for today?", "💕 Romantic under $50", "🚚 Deliver today?", "🎂 Birthday flowers?"].map(q => (
+                    <button key={q} onClick={() => setDemoInput(q.replace(/^[^\s]+\s/, ""))} style={{ fontSize: 12, background: tokens.rosePale, border: `1px solid ${tokens.roseMid}`, color: tokens.rose, borderRadius: 20, padding: "6px 14px", cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s" }}
+                      onMouseEnter={e => e.currentTarget.style.background = tokens.roseMid}
+                      onMouseLeave={e => e.currentTarget.style.background = tokens.rosePale}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ background: tokens.white, borderRadius: 20, overflow: "hidden", boxShadow: "0 20px 60px rgba(26,20,16,0.12)", border: `1px solid ${tokens.beigeMid}` }}>
+                <div style={{ background: "#075e54", padding: "14px 18px", display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 38, height: 38, borderRadius: "50%", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.sage})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🌸</div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "#fff" }}>Bloom & Petal Florals</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)" }}>● FlowerFlow AI · Always Online</div>
+                  </div>
+                </div>
+                <div style={{ height: 360, overflowY: "auto", padding: "18px 16px", background: "#e5ddd5", display: "flex", flexDirection: "column", gap: 10 }}>
+                  {demoMsgs.map((m, i) => (
+                    <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: m.role === "customer" ? "flex-end" : "flex-start", maxWidth: "82%", alignSelf: m.role === "customer" ? "flex-end" : "flex-start" }}>
+                      <div style={{ background: m.role === "customer" ? "#dcf8c6" : "#fff", borderRadius: 12, borderBottomRightRadius: m.role === "customer" ? 3 : 12, borderBottomLeftRadius: m.role === "ai" ? 3 : 12, padding: "9px 13px", fontSize: 13, lineHeight: 1.55, color: "#333", whiteSpace: "pre-line", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }}>{m.msg}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: "10px 12px", background: "#f0f0f0", borderTop: "1px solid #ddd", display: "flex", gap: 8 }}>
+                  <input value={demoInput} onChange={e => setDemoInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendDemo()} placeholder="Type a message..." style={{ flex: 1, background: "#fff", border: "none", borderRadius: 22, padding: "10px 14px", fontSize: 13, fontFamily: "inherit", color: "#333", outline: "none" }} />
+                  <button onClick={sendDemo} aria-label="Send message" style={{ width: 38, height: 38, background: "#25d366", border: "none", borderRadius: "50%", cursor: "pointer", fontSize: 16, color: "#fff" }}>↑</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* PRICING */}
+          <div id="pricing" style={{ ...S.section, textAlign: "center" }}>
+            <div style={{ marginBottom: 60 }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 14 }}>— Pricing —</div>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px,4vw,54px)", fontWeight: 500, lineHeight: 1.15 }}>Simple, <em style={{ fontStyle: "italic", color: tokens.rose }}>Honest</em> Pricing</h2>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 22, maxWidth: 980, margin: "0 auto", alignItems: "start" }}>
+              {[
+                { plan: "Starter", price: "$49", desc: "For small shops starting with AI automation.", features: ["500 AI conversations/mo", "WhatsApp integration", "Basic product catalog", "Order management", "Email support"], featured: false },
+                { plan: "Professional", price: "$129", desc: "Everything a growing florist needs to scale.", features: ["Unlimited conversations", "WhatsApp + Instagram DMs", "Smart upsell recommendations", "Delivery zone management", "Analytics dashboard", "Human handoff workflows", "Priority support"], featured: true },
+                { plan: "Enterprise", price: "Custom", desc: "For multi-location chains and high-volume ops.", features: ["Everything in Professional", "Multiple shop locations", "Custom AI voice & personality", "CRM & POS integration", "Dedicated account manager", "SLA guarantee"], featured: false },
+              ].map(p => (
+                <div key={p.plan} style={{ background: p.featured ? tokens.dark : tokens.white, border: `1px solid ${p.featured ? tokens.dark : tokens.beigeMid}`, borderRadius: 22, padding: "36px 30px", position: "relative", transform: p.featured ? "translateY(-10px)" : "none", boxShadow: p.featured ? "0 20px 60px rgba(26,20,16,0.2)" : "none", transition: "all 0.3s" }}
+                  onMouseEnter={e => { if (!p.featured) { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(26,20,16,0.1)"; } }}
+                  onMouseLeave={e => { if (!p.featured) { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; } }}>
+                  {p.featured && <div style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", fontSize: 11, fontWeight: 600, padding: "4px 16px", borderRadius: 20, whiteSpace: "nowrap" }}>⭐ Most Popular</div>}
+                  <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 2, color: p.featured ? "rgba(250,247,242,0.5)" : tokens.muted, marginBottom: 10 }}>{p.plan}</div>
+                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: p.price === "Custom" ? 36 : 52, fontWeight: 500, color: p.featured ? tokens.cream : tokens.dark, lineHeight: 1, marginBottom: 6 }}>{p.price}</div>
+                  <div style={{ fontSize: 13, color: p.featured ? "rgba(250,247,242,0.5)" : tokens.muted, marginBottom: 22 }}>per month</div>
+                  <p style={{ fontSize: 13.5, color: p.featured ? "rgba(250,247,242,0.6)" : tokens.muted, lineHeight: 1.65, marginBottom: 26 }}>{p.desc}</p>
+                  <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 11, marginBottom: 30, textAlign: "left" }}>
+                    {p.features.map(f => (
+                      <li key={f} style={{ display: "flex", gap: 9, fontSize: 13.5, color: p.featured ? "rgba(250,247,242,0.8)" : tokens.darkSoft, alignItems: "flex-start" }}>
+                        <div style={{ width: 18, height: 18, borderRadius: "50%", background: p.featured ? "rgba(138,173,140,0.2)" : tokens.sagePale, color: p.featured ? tokens.sage : tokens.sageDark, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, flexShrink: 0, marginTop: 1 }}>✓</div>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <button onClick={() => setShowDashboard(true)} style={{ width: "100%", padding: 13, borderRadius: 50, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", border: "none", background: p.featured ? `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})` : tokens.beige, color: p.featured ? "#fff" : tokens.dark, transition: "all 0.2s" }}>
+                    {p.plan === "Enterprise" ? "Contact Sales →" : "Start Free Trial →"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* FINAL CTA */}
+          <div style={{ background: tokens.darkMid, padding: "80px 6%", textAlign: "center" }}>
+            <div style={{ maxWidth: 640, margin: "0 auto" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 2, color: tokens.rose, marginBottom: 16 }}>— Get Started —</div>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(38px,5vw,62px)", fontWeight: 500, color: tokens.cream, lineHeight: 1.12, marginBottom: 20 }}>
+                Let AI Handle Your <em style={{ fontStyle: "italic", color: tokens.rose }}>Flower Orders</em>
+              </h2>
+              <p style={{ fontSize: 15, color: "rgba(250,247,242,0.5)", lineHeight: 1.7, marginBottom: 44 }}>Join 200+ florist businesses already using FlowerFlow AI to grow their sales and delight their customers.</p>
+              <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
+                <button onClick={() => setShowBooking(true)} style={{ background: tokens.cream, color: tokens.dark, border: "none", borderRadius: 50, padding: "15px 36px", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all 0.25s" }}>
+                  🗓️ Schedule a Demo
+                </button>
+                <button style={{ background: "transparent", color: "rgba(250,247,242,0.7)", border: "1.5px solid rgba(250,247,242,0.2)", borderRadius: 50, padding: "14px 30px", fontSize: 15, cursor: "pointer", fontFamily: "inherit", transition: "all 0.25s" }}>
+                  ✉️ Contact Us
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* FOOTER */}
+          <div style={{ background: tokens.dark, padding: "50px 6% 32px" }}>
+            <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 40, paddingBottom: 40, borderBottom: `1px solid rgba(255,255,255,0.07)` }}>
+              <div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: tokens.cream, marginBottom: 10 }}>FlowerFlow<span style={{ color: tokens.rose }}> AI</span></div>
+                <div style={{ fontSize: 13, color: "rgba(250,247,242,0.45)", lineHeight: 1.7, maxWidth: 250 }}>AI-powered WhatsApp automation and sales assistant for modern florist businesses.</div>
+              </div>
+              {[["Product", ["Features", "Pricing", "Dashboard", "Integrations"]], ["Company", ["About Us", "Blog", "Careers", "Contact"]], ["Legal", ["Privacy", "Terms", "GDPR", "Security"]]].map(([title, links]) => (
+                <div key={title}>
+                  <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 2, color: "rgba(250,247,242,0.7)", fontWeight: 600, marginBottom: 14 }}>{title}</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {links.map(l => {
+                      const action = {
+                        "Features": () => scrollToSection("features"),
+                        "Pricing": () => scrollToSection("pricing"),
+                        "Integrations": () => scrollToSection("features"),
+                        "Dashboard": () => setShowDashboard(true),
+                        "About Us": () => { setActivePage("about"); window.scrollTo(0, 0); },
+                      }[l];
+                      return (
+                        <span key={l} onClick={action} style={{ fontSize: 13, color: "rgba(250,247,242,0.45)", cursor: "pointer", transition: "color 0.2s" }} onMouseEnter={e => e.target.style.color = tokens.rose} onMouseLeave={e => e.target.style.color = "rgba(250,247,242,0.45)"}>{l}</span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ maxWidth: 1200, margin: "28px auto 0", display: "flex", justifyContent: "space-between", fontSize: 12, color: "rgba(250,247,242,0.35)", flexWrap: "wrap", gap: 12 }}>
+              <div>© {new Date().getFullYear()} FlowerFlow AI. All rights reserved.</div>
+              <div>Made with 🌸 for florists everywhere</div>
+            </div>
+          </div>
+
+          {/* Booking modal */}
+          {showBooking && <BookingModal onClose={() => setShowBooking(false)} />}
+
+          {/* Floating WA button */}
+          <button onClick={() => document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" })} aria-label="Jump to live chat demo" style={{ position: "fixed", bottom: 28, right: 28, width: 54, height: 54, background: "#25d366", border: "none", borderRadius: "50%", cursor: "pointer", boxShadow: "0 4px 20px rgba(37,211,102,0.4)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, zIndex: 1000, transition: "all 0.3s" }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.boxShadow = "0 6px 28px rgba(37,211,102,0.5)"; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 20px rgba(37,211,102,0.4)"; }}>
+            💬
+          </button>
+        </div>
+      );
+    }
+
+    // ─── COOKIE CONSENT BANNER ────────────────────────────────────────────────────
+    const CookieConsent = () => {
+      const [visible, setVisible] = useState(false);
+      useEffect(() => {
+        try { if (!localStorage.getItem("ff_cookie_consent")) setVisible(true); } catch (e) { /* localStorage blocked */ }
+      }, []);
+      const accept = () => {
+        try { localStorage.setItem("ff_cookie_consent", "accepted"); } catch (e) {}
+        setVisible(false);
+      };
+      const decline = () => {
+        try { localStorage.setItem("ff_cookie_consent", "declined"); } catch (e) {}
+        setVisible(false);
+      };
+      if (!visible) return null;
+      return (
+        <div role="region" aria-label="Cookie consent" style={{ position: "fixed", bottom: 20, left: 20, right: 20, maxWidth: 440, zIndex: 9800, background: tokens.dark, color: tokens.cream, padding: "18px 22px", borderRadius: 16, boxShadow: "0 12px 40px rgba(26,20,16,0.35)", fontFamily: "'DM Sans', sans-serif", display: "flex", flexDirection: "column", gap: 12, animation: "fadeUp 0.4s ease" }}>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 6 }}>🍪 We value your privacy</div>
+            <div style={{ fontSize: 12.5, color: "rgba(250,247,242,0.7)", lineHeight: 1.6 }}>FlowerFlow uses cookies to improve your experience and analyze site usage. Read our <span style={{ color: tokens.rose, cursor: "pointer", textDecoration: "underline" }}>Privacy Policy</span>.</div>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={accept} style={{ flex: 1, background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", border: "none", borderRadius: 50, padding: "9px 18px", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>Accept all</button>
+            <button onClick={decline} style={{ background: "transparent", color: "rgba(250,247,242,0.7)", border: "1px solid rgba(250,247,242,0.2)", borderRadius: 50, padding: "9px 16px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Decline</button>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── ERROR BOUNDARY ───────────────────────────────────────────────────────────
+    class ErrorBoundary extends React.Component {
+      constructor(props) { super(props); this.state = { error: null }; }
+      static getDerivedStateFromError(error) { return { error }; }
+      componentDidCatch(error, info) { console.error("App crash:", error, info); }
+      render() {
+        if (this.state.error) {
+          return (
+            <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 40, fontFamily: "'DM Sans', sans-serif", background: tokens.cream, color: tokens.dark, textAlign: "center" }}>
+              <div style={{ fontSize: 56, marginBottom: 16 }}>🌸</div>
+              <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, marginBottom: 10 }}>Something went wrong</h1>
+              <p style={{ fontSize: 14, color: tokens.muted, maxWidth: 420, lineHeight: 1.6, marginBottom: 24 }}>An unexpected error occurred while loading FlowerFlow. Please refresh the page — if the problem persists, contact our team.</p>
+              <button onClick={() => window.location.reload()} style={{ background: `linear-gradient(135deg, ${tokens.rose}, ${tokens.roseDark})`, color: "#fff", border: "none", borderRadius: 50, padding: "12px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>Reload page</button>
+              {this.state.error && <details style={{ marginTop: 28, fontSize: 12, color: tokens.muted, maxWidth: 520 }}><summary style={{ cursor: "pointer" }}>Technical details</summary><pre style={{ marginTop: 12, padding: 14, background: tokens.beige, borderRadius: 8, overflow: "auto", textAlign: "left", fontSize: 11 }}>{String(this.state.error?.stack || this.state.error)}</pre></details>}
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    // Mount
+    const loader = document.getElementById("loader");
+    if (loader) loader.remove();
+    ReactDOM.createRoot(document.getElementById("root")).render(
+      <ErrorBoundary>
+        <App />
+        <CookieConsent />
+      </ErrorBoundary>
+    );
+  </script>
+</body>
+</html>

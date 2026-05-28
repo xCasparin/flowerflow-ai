@@ -1,0 +1,390 @@
+// =====================================================================
+// FlowerFlow AI — Prisma schema
+// ---------------------------------------------------------------------
+// Multi-tenant SaaS model: every business entity is scoped to a `Shop`.
+// All IDs are CUIDs (sortable, opaque, URL-safe). Timestamps default to
+// now() and update on write.
+//
+// Naming: model names are PascalCase singular (Prisma convention).
+// Underlying tables are snake_case plural via @@map for SQL friendliness.
+//
+// Migrations live in prisma/migrations/. NEVER hand-edit migrations
+// after they ship — make a new one with `npm run prisma:migrate`.
+// =====================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------
+// Enums — mirror src/lib/types.ts in the web app so the OpenAPI client
+// generates identical unions.
+// ---------------------------------------------------------------------
+
+enum UserRole {
+  OWNER
+  STAFF
+  VIEWER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum ChannelType {
+  AI
+  STAFF
+
+  @@map("channel_type")
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  CANCELLED
+
+  @@map("order_status")
+}
+
+enum ConversationStatus {
+  ACTIVE
+  RESOLVED
+  ESCALATED
+
+  @@map("conversation_status")
+}
+
+enum MessageRole {
+  CUSTOMER
+  AI
+  STAFF
+  SYSTEM
+
+  @@map("message_role")
+}
+
+enum DeliveryStatus {
+  SCHEDULED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+
+  @@map("delivery_status")
+}
+
+enum ProductStatus {
+  ACTIVE
+  OUT_OF_STOCK
+  ARCHIVED
+
+  @@map("product_status")
+}
+
+enum BookingStatus {
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+
+  @@map("booking_status")
+}
+
+// ---------------------------------------------------------------------
+// Shop — root of the tenant tree. Every other entity has shopId.
+// clerkOrgId links this shop to the corresponding Clerk Organization.
+// Created by the Clerk `organization.created` webhook.
+// ---------------------------------------------------------------------
+model Shop {
+  id          String   @id @default(cuid())
+  slug        String   @unique // URL-safe handle, e.g. "bloom-and-petal"
+  name        String
+  email       String
+  phone       String?
+  timezone    String   @default("America/New_York")
+  currency    String   @default("USD") // ISO 4217
+  /// Clerk Organization ID — set when the shop is created via webhook.
+  clerkOrgId  String?  @unique @map("clerk_org_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  users         User[]
+  customers     Customer[]
+  products      Product[]
+  orders        Order[]
+  conversations Conversation[]
+  deliveries    Delivery[]
+  bookings      Booking[]
+  settings      Settings?
+  auditLogs     AuditLog[]
+
+  @@map("shops")
+}
+
+// ---------------------------------------------------------------------
+// User — staff member of a shop. Synced from Clerk via webhook on
+// `organizationMembership.created` and `.updated`.
+// clerkUserId links to the Clerk User ID.
+// ---------------------------------------------------------------------
+model User {
+  id          String   @id @default(cuid())
+  shopId      String   @map("shop_id")
+  email       String
+  name        String
+  role        UserRole @default(STAFF)
+  /// Clerk User ID — e.g. "user_2abc…"
+  clerkUserId String?  @unique @map("clerk_user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  auditLogs AuditLog[]
+
+  @@unique([shopId, email])
+  @@index([shopId])
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// Customer — end-customer of a shop (the person buying flowers).
+// Identified by phone (WhatsApp) and/or email.
+// ---------------------------------------------------------------------
+model Customer {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  name      String
+  email     String?
+  phone     String?
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  shop          Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orders        Order[]
+  conversations Conversation[]
+
+  // A customer must be unique within a shop on phone OR email
+  @@unique([shopId, phone])
+  @@unique([shopId, email])
+  @@index([shopId])
+  @@map("customers")
+}
+
+// ---------------------------------------------------------------------
+// Product — catalog item for sale.
+// ---------------------------------------------------------------------
+model Product {
+  id            String        @id @default(cuid())
+  shopId        String        @map("shop_id")
+  name          String
+  category      String
+  /// Price in minor units (cents). Avoids floating-point money bugs.
+  priceCents    Int           @map("price_cents")
+  stock         Int           @default(0)
+  soldCount     Int           @default(0) @map("sold_count")
+  status        ProductStatus @default(ACTIVE)
+  emoji         String?
+  description   String?
+  imageUrl      String?       @map("image_url")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([shopId, status])
+  @@map("products")
+}
+
+// ---------------------------------------------------------------------
+// Order — a customer's purchase. Items live in OrderItem.
+// `amountCents` is denormalised for fast list queries; recompute on write.
+// ---------------------------------------------------------------------
+model Order {
+  id           String      @id @default(cuid())
+  shopId       String      @map("shop_id")
+  customerId   String      @map("customer_id")
+  /// Human-friendly reference like "ORD-4821". Unique within a shop.
+  reference    String
+  status       OrderStatus @default(PENDING)
+  channel      ChannelType @default(AI)
+  amountCents  Int         @map("amount_cents")
+  address      String?
+  notes        String?
+  placedAt     DateTime    @default(now()) @map("placed_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  items      OrderItem[]
+  delivery   Delivery?
+
+  @@unique([shopId, reference])
+  @@index([shopId, status])
+  @@index([shopId, placedAt])
+  @@map("orders")
+}
+
+// ---------------------------------------------------------------------
+// OrderItem — line item on an order. Captures price at time of sale
+// because product prices change but historical orders must not.
+// ---------------------------------------------------------------------
+model OrderItem {
+  id              String @id @default(cuid())
+  orderId         String @map("order_id")
+  productId       String @map("product_id")
+  productName     String @map("product_name") // snapshot
+  quantity        Int    @default(1)
+  unitPriceCents  Int    @map("unit_price_cents")
+  subtotalCents   Int    @map("subtotal_cents")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ---------------------------------------------------------------------
+// Conversation — chat thread with a customer (WhatsApp, IG, web chat).
+// Messages live in Message. `lastMessageAt` is denormalised for list sort.
+// ---------------------------------------------------------------------
+model Conversation {
+  id              String             @id @default(cuid())
+  shopId          String             @map("shop_id")
+  customerId      String             @map("customer_id")
+  channel         ChannelType        @default(AI)
+  status          ConversationStatus @default(ACTIVE)
+  unreadCount     Int                @default(0) @map("unread_count")
+  lastMessageAt   DateTime           @default(now()) @map("last_message_at")
+  lastMessagePreview String?         @map("last_message_preview")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer Customer  @relation(fields: [customerId], references: [id])
+  messages Message[]
+
+  @@index([shopId, status])
+  @@index([shopId, lastMessageAt])
+  @@map("conversations")
+}
+
+// ---------------------------------------------------------------------
+// Message — single message inside a conversation.
+// ---------------------------------------------------------------------
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String      @map("conversation_id")
+  role           MessageRole
+  body           String      @db.Text
+  sentAt         DateTime    @default(now()) @map("sent_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, sentAt])
+  @@map("messages")
+}
+
+// ---------------------------------------------------------------------
+// Delivery — one-to-one with Order (we don't split shipments yet).
+// Driver is a free-text string for now; promote to its own model in 4.x.
+// ---------------------------------------------------------------------
+model Delivery {
+  id            String         @id @default(cuid())
+  shopId        String         @map("shop_id")
+  orderId       String         @unique @map("order_id")
+  reference     String
+  driverName    String?        @map("driver_name")
+  address       String
+  status        DeliveryStatus @default(SCHEDULED)
+  scheduledFor  DateTime?      @map("scheduled_for")
+  deliveredAt   DateTime?      @map("delivered_at")
+  notes         String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  shop  Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, reference])
+  @@index([shopId, status])
+  @@map("deliveries")
+}
+
+// ---------------------------------------------------------------------
+// Booking — public demo requests submitted from the landing page.
+// Has no required shopId because prospects don't have a shop yet, but
+// we attach one once they convert. Honeypot field is enforced at the API
+// layer, never stored.
+// ---------------------------------------------------------------------
+model Booking {
+  id        String        @id @default(cuid())
+  shopId    String?       @map("shop_id") // nullable until the prospect converts
+  name      String
+  email     String
+  company   String?
+  topic     String?
+  message   String?
+  status    BookingStatus @default(REQUESTED)
+  /// When the demo is scheduled (null until confirmed)
+  scheduledFor DateTime?  @map("scheduled_for")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  shop Shop? @relation(fields: [shopId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("bookings")
+}
+
+// ---------------------------------------------------------------------
+// AuditLog — immutable record of every admin/staff action.
+// Written by the API via auditLog() helper; never updated, never deleted.
+// ---------------------------------------------------------------------
+model AuditLog {
+  id          String   @id @default(cuid())
+  shopId      String   @map("shop_id")
+  userId      String   @map("user_id") // references User.id (our DB id)
+  userEmail   String   @map("user_email")
+  /// Dot-notated action: "order.status_changed", "product.archived", "team.member_removed"
+  action      String
+  /// The resource type: "order", "product", "user", "settings"
+  resource    String
+  resourceId  String?  @map("resource_id")
+  /// Extra context (before/after values, etc.)
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([shopId, createdAt])
+  @@index([shopId, resource])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------
+// Settings — single row per shop. Flat JSON for forward compat.
+// Schema of the `data` payload is validated at the API layer with Zod,
+// not at the DB layer, so adding new settings doesn't require a migration.
+// ---------------------------------------------------------------------
+model Settings {
+  id        String   @id @default(cuid())
+  shopId    String   @unique @map("shop_id")
+  data      Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("settings")
+}
