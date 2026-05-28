@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Env files (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pino-*.log
+
+# Prisma
+prisma/migrations/dev.db*
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Backups (local only — production backups go to S3 / managed snapshots)
+backups/
+*.dump
+*.sql.gz
+
+# Coverage
+coverage/
+.nyc_output/
