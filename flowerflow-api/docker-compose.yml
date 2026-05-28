@@ -1,0 +1,28 @@
+# =====================================================================
+# Local Postgres for FlowerFlow API dev.
+# Run: `docker compose up -d`
+# Stop: `docker compose down` (keeps data)
+# Wipe: `docker compose down -v` (removes the named volume)
+# =====================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: flowerflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flowerflow
+      POSTGRES_PASSWORD: flowerflow
+      POSTGRES_DB: flowerflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - flowerflow-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowerflow -d flowerflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  flowerflow-pg-data:
+    name: flowerflow-pg-data
